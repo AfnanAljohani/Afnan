@@ -1,0 +1,71 @@
+{
+  "_readme": "Ideas Gallery data. Each idea: id, title, problem, solution, sector (energy|water|health|education|industry|environment|community), stage (idea|prototype|project), department (Projects|Visions), team (names only with the team's permission; leave [] otherwise), link (optional https URL), image (optional path under img/ideas/), example (true = sample card, shown with an 'مثال' badge). Remove the example cards when the real list is approved.",
+  "ideas": [
+    {
+      "id": "sample-solar-forecast",
+      "title": "توقّع إنتاج الألواح الشمسية",
+      "problem": "إنتاج الطاقة الشمسية يتغيّر مع الطقس، فيصعب تخطيط التشغيل.",
+      "solution": "نموذج تعلّم آلة يتنبأ بالإنتاج لليوم التالي من بيانات الطقس والإنتاج السابق.",
+      "sector": "energy",
+      "stage": "idea",
+      "department": "Visions",
+      "team": [],
+      "example": true
+    },
+    {
+      "id": "sample-leak-detect",
+      "title": "كشف تسرّب المياه مبكرًا",
+      "problem": "التسربات في الشبكات تُكتشف متأخرة وتهدر كميات كبيرة من المياه.",
+      "solution": "تحليل قراءات الضغط والتدفق لاكتشاف الأنماط غير الطبيعية وإرسال تنبيه.",
+      "sector": "water",
+      "stage": "prototype",
+      "department": "Projects",
+      "team": [],
+      "example": true
+    },
+    {
+      "id": "sample-predictive-maintenance",
+      "title": "صيانة تنبؤية للمضخات",
+      "problem": "الأعطال المفاجئة توقف التشغيل وترفع تكلفة الصيانة.",
+      "solution": "نموذج يقرأ بيانات الاهتزاز والحرارة ويتوقع العطل قبل حدوثه.",
+      "sector": "industry",
+      "stage": "idea",
+      "department": "Visions",
+      "team": [],
+      "example": true
+    },
+    {
+      "id": "sample-study-assistant",
+      "title": "مساعد مذاكرة للمتدربين",
+      "problem": "المتدرب يحتاج شرحًا سريعًا لمفاهيم المقرر خارج وقت المحاضرة.",
+      "solution": "مساعد بالذكاء التوليدي يشرح المفاهيم ويولّد أسئلة مراجعة من مواد المقرر.",
+      "sector": "education",
+      "stage": "prototype",
+      "department": "Projects",
+      "team": [],
+      "example": true
+    },
+    {
+      "id": "sample-health-triage",
+      "title": "فرز أولي للأعراض",
+      "problem": "ازدحام العيادات بحالات بسيطة يؤخر الحالات الأهم.",
+      "solution": "أداة توجّه المستخدم بأسئلة بسيطة إلى الجهة المناسبة، بدون أي تشخيص طبي.",
+      "sector": "health",
+      "stage": "idea",
+      "department": "Visions",
+      "team": [],
+      "example": true
+    },
+    {
+      "id": "sample-campus-energy",
+      "title": "لوحة استهلاك الطاقة في المبنى",
+      "problem": "ما نعرف وين يُهدر استهلاك الكهرباء داخل المباني.",
+      "solution": "لوحة بيانات تعرض الاستهلاك لحظيًا وتقترح وقت تشغيل الأجهزة الأقل تكلفة.",
+      "sector": "energy",
+      "stage": "project",
+      "department": "Projects",
+      "team": [],
+      "example": true
+    }
+  ]
+}

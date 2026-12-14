@@ -1,0 +1,5 @@
+{
+  "_readme": "Club heroes, announced every two weeks. Public site shows NAME and TITLE only (no points; points and bonus live in the private hub). Add a member only with their agreement. Example round: { \"round\": 1, \"announced\": \"2027-01-06\", \"heroes\": [ { \"name\": \"الاسم\", \"title\": \"نجم النادي\" } ] }. The first hero in a round is shown as نجم النادي.",
+  "titles": ["نجم النادي", "بطل التحدي", "ناقل المعرفة", "روح الفريق", "المبتكر", "الملتزم", "صانع الأثر", "المبادر"],
+  "rounds": []
+}
