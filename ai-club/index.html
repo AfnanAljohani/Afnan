@@ -1255,9 +1255,6 @@ section.block + section.block::before{content:"";position:absolute;top:0;left:50
     <div class="nav-tools">
       <button class="icon-btn nav-search" type="button" data-cmdk aria-label="بحث سريع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><kbd class="ltr">⌘K</kbd></button>
       <a class="btn btn-primary nav-cta" href="#join">انضم للنادي</a>
-      <a class="icon-btn" href="#admin" id="adminLink" aria-label="لوحة الإدارة" title="لوحة الإدارة">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
-      </a>
       <button class="icon-btn" id="themeBtn" aria-label="تبديل الوضع الفاتح والداكن">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="themeIco"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
       </button>
@@ -1442,9 +1439,6 @@ section.block + section.block::before{content:"";position:absolute;top:0;left:50
 
     <div class="hero-head reveal">
       <div><h3 id="roundTitle">الجولة 1</h3><p id="roundSub"></p></div>
-      <button class="btn btn-ghost btn-sm admin-btn" id="editHeroes" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
-        إدارة أبطال الجولة</button>
     </div>
     <div id="heroBoard" class="reveal"></div>
 
@@ -1819,114 +1813,6 @@ section.block + section.block::before{content:"";position:absolute;top:0;left:50
 </section>
 </main>
 
-<section class="admin" id="admin" aria-label="لوحة الإدارة" hidden>
-  <div class="wrap">
-    <div class="adm-head">
-      <div>
-        <span class="kicker">ADMIN //</span>
-        <h1>لوحة الإدارة</h1>
-        <p class="adm-state" id="admState">جارٍ التحقق من الصلاحية…</p>
-      </div>
-      <a class="btn btn-ghost btn-sm" href="#top">صفحة العرض ←</a>
-    </div>
-
-    <div class="card adm-gate" id="admGate">
-      <span class="kicker">SIGN IN //</span>
-      <h3>دخول المشرفين</h3>
-      <p>أدخلي البريد المعتمد لإدارة الموقع.</p>
-      <form id="admLogin" novalidate>
-        <label class="adm-f" for="admEmail">البريد الإلكتروني</label>
-        <input class="adm-in ltr" id="admEmail" type="email" autocomplete="email" inputmode="email" placeholder="name@ewa.edu.sa" required>
-        <div class="adm-actions"><button class="btn btn-primary btn-sm" type="submit">دخول</button><span class="adm-msg" id="admLoginMsg" role="status"></span></div>
-      </form>
-    </div>
-
-    <div id="admBody" hidden>
-    <div class="adm-who"><span id="admWho"></span><button class="btn btn-ghost btn-sm" id="admLogout" type="button">تسجيل الخروج</button></div>
-    <div class="adm-grid">
-      <div class="card adm-card">
-        <span class="kicker">SURVEY //</span>
-        <h3>عدد ردود الاستبيان</h3>
-        <p>يظهر في واجهة النادي مع رسم النمو.</p>
-        <label class="adm-f" for="admCount">العدد الحالي</label>
-        <input class="adm-in" id="admCount" type="number" min="0" inputmode="numeric">
-        <label class="adm-f" for="admSteps">مراحل النمو (من الأقدم للأحدث، بينها فاصلة)</label>
-        <input class="adm-in ltr" id="admSteps" type="text" placeholder="20, 36, 71">
-        <div class="adm-actions"><button class="btn btn-primary btn-sm" id="admSaveSurvey" type="button">حفظ</button><span class="adm-msg" id="admMsgSurvey" role="status"></span></div>
-      </div>
-
-      <div class="card adm-card">
-        <span class="kicker">ANNOUNCEMENTS //</span>
-        <h3>الإعلانات</h3>
-        <p>تظهر في شريط أعلى صفحة العرض، الأحدث أولًا.</p>
-        <label class="adm-f" for="admAnnText">نص الإعلان</label>
-        <textarea class="adm-in" id="admAnnText" rows="2" placeholder="مثال: أول «أربعاء الذكاء» يوم 28 أكتوبر"></textarea>
-        <label class="adm-f" for="admAnnLink">رابط (اختياري)</label>
-        <input class="adm-in ltr" id="admAnnLink" type="url" placeholder="https://">
-        <div class="adm-actions"><button class="btn btn-primary btn-sm" id="admAddAnn" type="button">نشر الإعلان</button><span class="adm-msg" id="admMsgAnn" role="status"></span></div>
-        <ul class="adm-list" id="admAnnList"></ul>
-      </div>
-
-      <div class="card adm-card adm-wide">
-        <span class="kicker">DEPARTMENTS //</span>
-        <h3>المناصب والقادة</h3>
-        <p>اتركي خانة الاسم فارغة ليظهر «لم يُحدَّد بعد». افصلي بين المساعدين بفاصلة.</p>
-        <div class="adm-depts" id="admDepts"></div>
-        <div class="adm-actions"><button class="btn btn-primary btn-sm" id="admSaveLeaders" type="button">حفظ القادة</button><span class="adm-msg" id="admMsgLeaders" role="status"></span></div>
-      </div>
-
-      <div class="card adm-card">
-        <span class="kicker">HEROES //</span>
-        <h3>أبطال النادي</h3>
-        <p>إدخال الأبطال العشرة لكل جولة (كل أسبوعين).</p>
-        <div class="adm-actions"><button class="btn btn-primary btn-sm" id="admHeroes" type="button">إدارة أبطال الجولة</button></div>
-      </div>
-
-      <div class="card adm-card adm-wide" id="files">
-        <span class="kicker">FILES //</span>
-        <h3>ملفات النادي</h3>
-        <p>الوثائق الرسمية للنادي، كل ملف في خانته.</p>
-        <div class="grid g2">
-      <div class="card fcard"><span class="ext pdf">PDF</span><div class="info"><b>الملخص التنفيذي</b><small>EWA AI Club · 6 صفحات</small></div><a class="btn btn-ghost dl" href="files/ewa-ai-club-executive-summary.pdf" download>تحميل</a></div>
-      <div class="card fcard"><span class="ext docx">DOCX</span><div class="info"><b>الخطة التشغيلية 2026–2027</b><small>المراحل، والجدول الأسبوعي، والمسؤوليات، والمؤشرات</small></div><a class="btn btn-ghost dl" href="files/operational-plan-2026-2027.docx" download>تحميل</a></div>
-      <div class="card fcard"><span class="ext docx">DOCX</span><div class="info"><b>مقترحات الأعضاء ورغبتهم في الانضمام</b><small>مقترحات القائدة التسعة ومقترحات 30 عضوًا</small></div><a class="btn btn-ghost dl" href="files/members-suggestions.docx" download>تحميل</a></div>
-      <div class="card fcard"><span class="ext pdf">PDF</span><div class="info"><b>منهج AI Speakers Club</b><small>12 جلسة · إعداد مروان الجهني</small></div><a class="btn btn-ghost dl" href="files/ai-speakers-club-curriculum.pdf" download>تحميل</a></div>
-      <div class="card fcard"><span class="ext docx">DOCX</span><div class="info"><b>كشف الأعضاء والهيكل التنظيمي</b><small>معروض في القسم 04 · الملف الكامل داخلي</small></div><span class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>بيانات شخصية</span></div>
-      <div class="card fcard"><span class="ext xlsx">XLSX</span><div class="info"><b>استبيان الانضمام</b><small>معروض مجمّعًا في القسم 07 · الملف الكامل داخلي</small></div><span class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>بيانات شخصية</span></div>
-      </div>
-
-      <div class="card adm-card adm-wide" id="roster">
-        <span class="kicker">ROSTER //</span>
-        <h3>قائمة الأعضاء</h3>
-        <div class="toolbar">
-      <div class="seg" role="group" aria-label="تصفية الأعضاء" id="memFilter">
-        <button aria-pressed="true" data-f="all">الكل <span class="mono" id="cAll"></span></button>
-        <button aria-pressed="false" data-f="lead">الإدارة والقادة</button>
-        <button aria-pressed="false" data-f="exec">الفريق التنفيذي</button>
-        <button aria-pressed="false" data-f="vol">متطوع</button>
-        <button aria-pressed="false" data-f="member">عضو مستفيد</button>
-      </div>
-      <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="memSearch" type="search" placeholder="ابحث عن عضو…" aria-label="ابحث عن عضو"></label>
-    </div>
-    <div class="members" id="members"></div>
-    <p class="privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>حفاظًا على الخصوصية، لا تُعرض الأرقام الأكاديمية وأرقام التواصل في الموقع؛ تبقى في الملف الداخلي لدى إدارة النادي.</p>
-      </div>
-
-      <div class="card adm-card">
-        <span class="kicker">LINKS //</span>
-        <h3>روابط سريعة</h3>
-        <ul class="adm-links">
-          <li><a href="https://forms.gle/6Uf4i9uQXL6TXCPNA" target="_blank" rel="noopener">نموذج التسجيل في النادي</a></li>
-          <li><a href="https://lms.ewa.edu.sa/enrol/index.php?id=973" target="_blank" rel="noopener">مقرر النادي على منصة الأكاديمية</a></li>
-          <li><a href="#events">الفعاليات في صفحة العرض</a></li>
-          <li><a href="#heroes">أبطال النادي في صفحة العرض</a></li>
-        </ul>
-      </div>
-    </div>
-    </div>
-  </div>
-</section>
-
 <footer class="foot">
   <div class="wrap">
     <div class="foot-grid">
@@ -1942,25 +1828,6 @@ section.block + section.block::before{content:"";position:absolute;top:0;left:50
     <div class="foot-bottom"><span>© 2026 نادي الذكاء الاصطناعي · أكاديمية الطاقة والمياه</span><span class="mono">Learn · Build · Innovate · Impact</span></div>
   </div>
 </footer>
-
-<div class="modal" id="heroModal" hidden role="dialog" aria-modal="true" aria-labelledby="hmTitle">
-  <div class="box">
-    <h3 id="hmTitle">إدارة أبطال الجولة</h3>
-    <p class="sub">اختر الجولة، ثم أدخل الأبطال العشرة بالترتيب. صاحب المركز الأول هو نجم النادي.</p>
-    <label class="sub" for="hmRound" style="display:block;margin-bottom:6px">الجولة</label>
-    <select id="hmRound" style="margin-bottom:16px"></select>
-    <datalist id="memberNames"></datalist>
-    <div id="hmRows"></div>
-    <div class="msg" id="hmMsg" role="status"></div>
-    <div class="actions">
-      <button class="btn btn-ghost btn-sm btn-danger" id="hmClear" type="button">مسح الجولة</button>
-      <div style="display:flex;gap:10px">
-        <button class="btn btn-ghost btn-sm" id="hmCancel" type="button">إلغاء</button>
-        <button class="btn btn-primary btn-sm" id="hmSave" type="button">حفظ ونشر</button>
-      </div>
-    </div>
-  </div>
-</div>
 
 <div class="cmdk" id="cmdk" hidden role="dialog" aria-modal="true" aria-label="بحث سريع">
   <div class="cmdk-box">
@@ -2162,24 +2029,6 @@ document.addEventListener('pointermove', e => {
 }, {passive:true});
 
 /* ---------- data ---------- */
-const MEMBERS = [
-  ['أفنان فهد الجهني','lead','رئيسة النادي'],['سارة الشمراني','lead','المساعدة الإدارية لرئيسة النادي'],
-  ['مروان الجهني','lead','رئيس قسم الخطابة والإلقاء'],['فهد حمد اليامي','lead','مستشار الأعمال'],['عبدالرحمن قوتة','exec','مساعد رئيس قسم الخطابة والإلقاء'],
-  ['أحمد محمود السيد','member'],['عبدالله خالد إبراهيم الغامدي','member'],
-  ['رغد يوسف المرشدي','exec'],['سارة منصور الوذيناني','exec'],['ريما وصل الله العتيبي','exec'],['جوري ضيف الله الجعيد','exec'],['خالد إبراهيم الحربي','exec'],['شرق رجاالله السلمي','exec'],['لجين عبدالله السلمي','exec'],['سلطان حسين بالحارث','exec'],['شهد علي مروي','exec'],
-  ['رائد عوض الله العزيري','vol'],
-  ['أسيل سامي الجهني','member'],['الوليد احمد المطمي','member'],['رغد محمد الغامدي','member'],['رغد عايض الطريسي','member'],['شموخ محبوب العتيبي','member'],['ندى ذياب الحربي','member'],['يارا علي حكمي','member'],['تاله عبدالخالق فيرق','member'],['أسامة عادل الرويثي','member'],['محمد إبراهيم المطيري','member'],['أبرار علي العسيري','member'],['ليلى صالح العرجاني','member'],['رنيم عوض الله السلمي','member'],['ميمونه احمد جعفري','member'],['غاده علي الظاهري','member'],['خالد محمد القرني','member'],['ساره مصطفى الشيخ','member']
-];
-const TYPE_LABEL = {lead:'قيادة', exec:'الفريق التنفيذي', vol:'متطوع في الفعاليات', member:'عضو مستفيد'};
-(function members(){
-  const box = $('#members');
-  box.innerHTML = MEMBERS.map(([n,t,r]) => `<div class="m reveal" data-type="${t}" data-name="${esc(n.toLowerCase())}"><span class="av">${esc(n.trim()[0].toUpperCase())}</span><div><b${/[a-z]/i.test(n) ? ' class="ltr"' : ''}>${esc(n)}</b><small>${esc(r || TYPE_LABEL[t])}</small></div></div>`).join('');
-  $('#cAll').textContent = MEMBERS.length;
-  let f = 'all', q = '';
-  const apply = () => $$('.m', box).forEach(m => m.classList.toggle('hide', !((f === 'all' || m.dataset.type === f) && m.dataset.name.includes(q))));
-  segment('#memFilter', v => { f = v; apply(); });
-  $('#memSearch').addEventListener('input', e => { q = e.target.value.trim().toLowerCase(); apply(); });
-})();
 function segment(sel, cb){
   $$(sel + ' button').forEach(b => b.addEventListener('click', () => { $$(sel + ' button').forEach(x => x.setAttribute('aria-pressed', x === b)); cb(b.dataset.f); }));
 }
@@ -2198,12 +2047,11 @@ const PROPS = [
 $('#props').innerHTML = PROPS.map(([t,d],i) => `<div class="card prop reveal"><span class="pn">${String(i+1).padStart(2,'0')}</span><div><h3>${t}</h3><p>${d}</p></div></div>`).join('');
 
 const VOICES = [
-  ['استضافة شخصيات بارزة، والتعاون في مشاريع خارجية، وبناء فريق من أعضاء النادي يحضر الفعاليات ذات الصلة ويمثّل النادي والأكاديمية.','سارة منصور الوذيناني','الفريق التنفيذي'],
-  ['ترتيب هاكاثونات خاصة لطلاب النادي.','خالد إبراهيم الحربي','الفريق التنفيذي'],
-  ['AI in business, AI and cybersecurity.','ريما وصل الله العتيبي','الفريق التنفيذي'],
-  ['يفضّل أن يبقى النادي مركّزًا على الذكاء الاصطناعي، بفعاليات نوعية نتيجتها مثمرة بدل كثرة الفعاليات.','رغد يوسف المرشدي','الفريق التنفيذي'],
-  ['التنوّع والربط الاجتماعي ما بين فعاليات الحياة والذكاء الاصطناعي.','رغد عايض الطريسي','عضو مستفيد'],
-  ['كل الدعم لهم.','شهد علي مروي','الفريق التنفيذي']
+  ['استضافة شخصيات بارزة، والتعاون في مشاريع خارجية، وبناء فريق من أعضاء النادي يحضر الفعاليات ذات الصلة ويمثّل النادي والأكاديمية.','عضو في النادي','الفريق التنفيذي'],
+  ['ترتيب هاكاثونات خاصة لمتدربي النادي.','عضو في النادي','الفريق التنفيذي'],
+  ['AI in business, AI and cybersecurity.','عضو في النادي','الفريق التنفيذي'],
+  ['يفضّل أن يبقى النادي مركّزًا على الذكاء الاصطناعي، بفعاليات نوعية نتيجتها مثمرة بدل كثرة الفعاليات.','عضو في النادي','الفريق التنفيذي'],
+  ['التنوّع والربط الاجتماعي ما بين فعاليات الحياة والذكاء الاصطناعي.','عضو في النادي','عضو مستفيد']
 ];
 $('#voices').innerHTML = VOICES.map(([q,n,t]) => `<div class="card quote reveal"><p${/^[A-Z]/.test(q) ? ' class="ltr" style="text-align:right"' : ''}>${esc(q)}</p><div class="who"><b${/[a-z]/i.test(n) ? ' class="ltr"' : ''}>${esc(n)}</b><span class="tag">${t}</span></div></div>`).join('');
 
@@ -2514,40 +2362,6 @@ segment('#libFilter', v => $$('#lib .res').forEach(r => r.classList.toggle('hide
   }
   render();
 
-  /* editor */
-  const modal = $('#heroModal'), rowsBox = $('#hmRows'), msg = $('#hmMsg'), rSel = $('#hmRound');
-  $('#memberNames').innerHTML = MEMBERS.map(m => `<option value="${esc(m[0])}"></option>`).join('');
-  rSel.innerHTML = ROUNDS.map((r,i) => `<option value="${i}">الجولة ${r.n} · ${fmt(r.start)} – ${fmt(r.end)} (إعلان ${fmt(r.ann)})</option>`).join('');
-  function fillRows(i){
-    const list = (data[ROUNDS[i].id]?.entries) || [];
-    rowsBox.innerHTML = Array.from({length:10}, (_,k) => { const x = list[k] || {}; return `<div class="erow"><span class="n">${k+1}</span>
-      <input id="hn${k}" list="memberNames" placeholder="${k===0 ? 'نجم النادي' : 'اسم البطل'}" value="${esc(x.name||'')}" aria-label="اسم صاحب المركز ${k+1}">
-      <input id="hp${k}" type="number" min="0" max="100" inputmode="numeric" placeholder="نقاط" value="${esc(x.points ?? '')}" aria-label="نقاط المركز ${k+1}">
-      <select id="hb${k}" aria-label="لقب المركز ${k+1}">${BADGES.map(b => `<option${(x.badge || (k===0 ? 'نجم النادي' : 'بطل التحدي')) === b ? ' selected' : ''}>${b}</option>`).join('')}</select></div>`; }).join('');
-    msg.textContent = '';
-  }
-  const open = () => { rSel.value = sel; fillRows(sel); modal.hidden = false; $('#hn0').focus(); };
-  const close = () => { modal.hidden = true; $('#editHeroes').focus(); };
-  $('#editHeroes').onclick = open;
-  $('#hmCancel').onclick = close;
-  modal.addEventListener('click', e => { if (e.target === modal) close(); });
-  addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) close(); });
-  rSel.onchange = () => fillRows(+rSel.value);
-  $('#hmSave').onclick = async () => {
-    if (!db){ msg.textContent = 'الحفظ متاح فقط داخل صفحة النادي على Claude.'; return; }
-    const i = +rSel.value, entries = [];
-    for (let k=0;k<10;k++){ const name = $('#hn'+k).value.trim(); if (!name) continue; const p = $('#hp'+k).value; entries.push({name: name.slice(0,80), points: p === '' ? null : Math.max(0, Math.min(100, Math.round(+p))), badge: $('#hb'+k).value}); }
-    entries.sort((a,b) => (b.points ?? -1) - (a.points ?? -1));
-    msg.textContent = 'جارٍ الحفظ…';
-    try { await db.doc('heroes/' + ROUNDS[i].id).set({round: ROUNDS[i].n, entries, updatedAt: new Date().toISOString()}); sel = i; userPicked = true; msg.textContent = 'تم النشر.'; setTimeout(close, 500); }
-    catch (err){ msg.textContent = err && err.code === 'invalid_argument' ? 'ليس لديك صلاحية تعديل الأبطال.' : 'تعذّر الحفظ، حاول مرة أخرى.'; }
-  };
-  $('#hmClear').onclick = async () => {
-    if (!db) return; const i = +rSel.value;
-    if ($('#hmClear').dataset.armed !== '1'){ $('#hmClear').dataset.armed = '1'; $('#hmClear').textContent = 'اضغط مرة ثانية للتأكيد'; return; }
-    $('#hmClear').dataset.armed = ''; $('#hmClear').textContent = 'مسح الجولة';
-    try { await db.doc('heroes/' + ROUNDS[i].id).delete(); fillRows(i); msg.textContent = 'تم مسح الجولة.'; } catch (err){ msg.textContent = 'تعذّر المسح.'; }
-  };
 
   /* live data */
   const use = window.claude && window.claude.use ? window.claude.use.bind(window.claude) : null;
@@ -2564,17 +2378,12 @@ segment('#libFilter', v => $$('#lib .res').forEach(r => r.classList.toggle('hide
       render();
     }, () => {});
   });
-  use('user').then(u => {
-    if (!u) return;
-    Promise.resolve(u.canEdit()).then(ok => { canEdit = !!ok; $('#editHeroes').classList.toggle('on', canEdit); });
-  });
 })();
 
 
 /* ---------- site config (admin page ↔ display page) ---------- */
 (function siteConfig(){
   const POS = [['advisor','مستشار الأعمال'],['pr','رئيس قسم العلاقات العامة'],['speak','رئيس قسم الخطابة والإلقاء'],['events','رئيس قسم الفعاليات والتصوير'],['grievance','منسّق العلاقات الطلابية والشكاوى'],['studrep','ممثّل شؤون وملاحظات الطلاب']];
-  const ADMINS = ['wp2630069@ewa.edu.sa','a.almass3dii@gmail.com'];
   const DEF = {
     survey: {count: 71, steps: [20, 36, 71]},
     leaders: {advisor:{leader:'فهد اليامي',assist:[]}, pr:{leader:'',assist:[]}, speak:{leader:'مروان الجهني',assist:['عبدالرحمن قوتة']}, events:{leader:'',assist:[]}, grievance:{leader:'',assist:[]}, studrep:{leader:'',assist:[]}},
@@ -2620,92 +2429,17 @@ segment('#libFilter', v => $$('#lib .res').forEach(r => r.classList.toggle('hide
       box.innerHTML = `<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></span><span class="txt">${esc(a.text)}${safe ? `<a href="${esc(safe)}" target="_blank" rel="noopener">التفاصيل ←</a>` : ''}</span>${list.length > 1 ? `<small class="mono">${k % list.length + 1}/${list.length}</small>` : ''}`; k++; };
     show(); if (list.length > 1 && !reduce) annTimer = setInterval(show, 6000);
   }
-  function applyAll(){ applySurvey(); applyLeaders(); applyAnnouncements(); fillAdmin(); }
+  function applyAll(){ applySurvey(); applyLeaders(); applyAnnouncements(); }
 
-  /* admin page */
-  const fields = () => $$('#admBody .adm-in, #admBody .adm-actions .btn, #admBody .adm-list button');
-  function setEditable(on){ fields().forEach(e => e.disabled = !on); $('#admHeroes').disabled = !on; }
-  function state(text, kind){ const e = $('#admState'); e.textContent = text; e.className = 'adm-state ' + (kind || ''); }
-  function fillAdmin(){
-    if (document.activeElement && document.activeElement.closest && document.activeElement.closest('#admin')) { renderAnnList(); return; }
-    $('#admCount').value = cfg.survey.count;
-    $('#admSteps').value = cfg.survey.steps.join(', ');
-    $('#admDepts').innerHTML = POS.map(([k,label]) => `<div class="adm-dept"><b>${label}</b>
-      <label class="adm-f" for="admLead-${k}">الاسم</label><input class="adm-in" id="admLead-${k}" value="${esc(cfg.leaders[k].leader)}" placeholder="لم يُحدَّد بعد" list="memberNames">
-      <label class="adm-f" for="admAss-${k}">المساعدون</label><input class="adm-in" id="admAss-${k}" value="${esc(cfg.leaders[k].assist.join('، '))}" placeholder="اسم، اسم"></div>`).join('');
-    renderAnnList(); setEditable(canEdit && !!db);
-  }
-  function renderAnnList(){
-    const list = [...cfg.announcements].map((a,i) => ({...a, i})).sort((a,b) => String(b.at||'').localeCompare(String(a.at||'')));
-    $('#admAnnList').innerHTML = list.length ? list.map(a => `<li><div><b>${esc(a.text)}</b><small>${a.at ? new Date(a.at).toLocaleDateString('ar-SA-u-ca-gregory',{day:'numeric',month:'long',year:'numeric'}) : ''}${a.link ? ' · <span class="ltr">' + esc(a.link) + '</span>' : ''}</small></div><button type="button" data-i="${a.i}"${canEdit && db ? '' : ' disabled'}>حذف</button></li>`).join('') : '<li class="empty">لا توجد إعلانات منشورة.</li>';
-    $$('#admAnnList button').forEach(b => b.onclick = () => { const next = cfg.announcements.filter((_,j) => j !== +b.dataset.i); save({announcements: next}, '#admMsgAnn', 'تم حذف الإعلان.'); });
-  }
-  async function save(patch, msgSel, okText){
-    const m = $(msgSel); m.className = 'adm-msg'; 
-    if (!db || !canEdit){ m.textContent = 'الحفظ متاح للمشرفين من رابط Claude فقط.'; m.className = 'adm-msg err'; return; }
-    m.textContent = 'جارٍ الحفظ…';
-    const next = {...cfg, ...patch};
-    try { await db.doc('site/config').set({survey: next.survey, leaders: next.leaders, announcements: next.announcements, updatedAt: new Date().toISOString()}); cfg = next; applyAll(); m.textContent = okText; m.className = 'adm-msg ok'; }
-    catch (e){ m.textContent = e && e.code === 'invalid_argument' ? 'ليس لديك صلاحية الحفظ.' : 'تعذّر الحفظ، حاولي مرة أخرى.'; m.className = 'adm-msg err'; }
-  }
-  $('#admSaveSurvey').onclick = () => {
-    const count = Math.max(0, Math.round(+$('#admCount').value || 0));
-    let steps = $('#admSteps').value.split(/[\s,،]+/).map(Number).filter(n => Number.isFinite(n) && n >= 0).slice(-6);
-    if (!steps.length || steps[steps.length-1] !== count) steps = [...steps, count].slice(-6);
-    save({survey: {count, steps}}, '#admMsgSurvey', 'تم الحفظ، ويظهر الآن في صفحة العرض.');
-  };
-  $('#admSaveLeaders').onclick = () => {
-    const leaders = Object.fromEntries(POS.map(([k]) => [k, {leader: $('#admLead-'+k).value.trim().slice(0,80), assist: $('#admAss-'+k).value.split(/[,،]+/).map(x => x.trim()).filter(Boolean).slice(0,6).map(x => x.slice(0,80))}]));
-    save({leaders}, '#admMsgLeaders', 'تم حفظ القادة.');
-  };
-  $('#admAddAnn').onclick = () => {
-    const text = $('#admAnnText').value.trim().slice(0,240), link = $('#admAnnLink').value.trim().slice(0,400);
-    const m = $('#admMsgAnn');
-    if (!text){ m.textContent = 'اكتبي نص الإعلان أولًا.'; m.className = 'adm-msg err'; return; }
-    if (link && !/^https?:\/\//i.test(link)){ m.textContent = 'الرابط يبدأ بـ https://'; m.className = 'adm-msg err'; return; }
-    save({announcements: [...cfg.announcements, {text, link, at: new Date().toISOString()}].slice(-20)}, '#admMsgAnn', 'تم نشر الإعلان.').then(() => { if ($('#admMsgAnn').classList.contains('ok')){ $('#admAnnText').value = ''; $('#admAnnLink').value = ''; } });
-  };
-  $('#admHeroes').onclick = () => $('#editHeroes').click();
-
-  /* sign-in gate (approved e-mails only; a convenience lock, not server-side security) */
-  const KEY = 'aiclub-admin';
-  let signedIn = ''; try { signedIn = localStorage.getItem(KEY) || ''; } catch (e){}
-  if (!ADMINS.includes(signedIn)) signedIn = '';
-  function gate(){ $('#admGate').hidden = !!signedIn; $('#admBody').hidden = !signedIn; $('#admWho').textContent = signedIn ? 'مسجّلة الدخول: ' + signedIn : ''; }
-  $('#admLogin').addEventListener('submit', e => {
-    e.preventDefault();
-    const em = $('#admEmail').value.trim().toLowerCase(), m = $('#admLoginMsg');
-    if (!ADMINS.includes(em)){ m.textContent = 'هذا البريد غير مصرّح له بالدخول.'; m.className = 'adm-msg err'; return; }
-    signedIn = em; try { localStorage.setItem(KEY, em); } catch (e){}
-    m.textContent = ''; gate(); fillAdmin();
-  });
-  $('#admLogout').onclick = () => { signedIn = ''; try { localStorage.removeItem(KEY); } catch (e){} $('#admEmail').value = ''; gate(); };
-  gate();
-
-  /* routing between display and admin */
-  function route(){
-    const admin = ['#admin','#files','#roster'].includes(location.hash);
-    document.body.classList.toggle('admin-mode', admin);
-    $('#admin').hidden = !admin;
-    if (admin){ scrollTo({top:0, behavior:'instant'}); gate(); fillAdmin(); }
-  }
-  addEventListener('hashchange', route);
-
-  applyAll(); route();
+  /* public display only: the admin panel was removed from this public page (security).
+     Club management moves to the private hub with real authentication. */
+  applyAll();
 
   const use = window.claude && window.claude.use ? window.claude.use.bind(window.claude) : null;
-  if (!use){ state('هذه نسخة العرض العامة. لوحة الإدارة تعمل وتحفظ من رابط Claude فقط.', 'warn'); setEditable(false); return; }
-  state('جارٍ الاتصال…');
-  Promise.all([use('db'), use('user')]).then(([d, u]) => {
+  if (!use) return;
+  use('db').then(d => {
     db = d;
-    return Promise.resolve(u ? u.canEdit() : false).then(ok => {
-      canEdit = !!ok;
-      if (!db) state('تعذّر الاتصال بقاعدة البيانات. سجّلي الدخول ثم أعيدي فتح الصفحة.', 'warn');
-      else if (!canEdit) state('هذه الصفحة للمشرفين فقط. يمكنك تصفّح صفحة العرض.', 'warn');
-      else state('متصلة · التعديلات تظهر مباشرة في صفحة العرض.', 'ok');
-      setEditable(canEdit && !!db); renderAnnList();
-      if (db) db.doc('site/config').onSnapshot(snap => { cfg = merge(snap.exists ? snap.data() : {}); applyAll(); }, () => {});
-    });
+    if (db) db.doc('site/config').onSnapshot(snap => { cfg = merge(snap.exists ? snap.data() : {}); applyAll(); }, () => {});
   });
 })();
 
