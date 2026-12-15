@@ -1,5 +1,5 @@
 {
-  "_readme": "Club events and plan phases. Dates are YYYY-MM-DD. An event moves to 'past' automatically after its date (or 'end' date). Leave 'date' empty ('') for a phase item whose day is not confirmed yet; it shows as 'يُعلن الموعد'. Only club events here, not academy-program events.",
+  "_readme": "Club events and plan phases. Dates are YYYY-MM-DD. An event moves to 'past' automatically after its date (or 'end' date). Leave 'date' empty ('') for a phase item whose day is not confirmed yet; it shows as 'يُعلن الموعد'. Optional 'dept' shows an event on a department page: lab, forge, visions, studio, speaker, connect (a string or a list). Only club events here, not academy-program events.",
   "phases": [
     { "id": "launch",   "title": "الانطلاق",        "period": "ديسمبر 2026",            "start": "2026-12-09", "end": "2026-12-31", "summary": "الدورة، والتدشين الأولي، وفتح التسجيل." },
     { "id": "build",    "title": "البناء والتحدي",  "period": "يناير – أوائل فبراير 2027", "start": "2027-01-01", "end": "2027-02-07", "summary": "ورش ومختبرات، وتكوين فرق المشاريع، والتحديات." },
@@ -10,9 +10,9 @@
     { "date": "2026-12-09", "phase": "launch",  "type": "لقاء",   "title": "اللقاء التعريفي الأول", "desc": "التعريف بالنادي وأقسامه." },
     { "date": "2026-12-16", "phase": "launch",  "type": "دورة",   "title": "الدورة",                "desc": "التفاصيل والتسجيل عبر قنوات النادي." },
     { "date": "2026-12-21", "phase": "launch",  "type": "تدشين",  "title": "التدشين الأولي والانطلاقة الأولى", "desc": "انطلاقة النادي مع فتح التسجيل." },
-    { "date": "",           "phase": "build",   "type": "ورشة",   "title": "الورشة الأولى: مدخل إلى الذكاء الاصطناعي وهندسة الأوامر", "desc": "تعريف بالذكاء الاصطناعي وأنواعه، وهندسة الأوامر. من AI Lab." },
-    { "date": "",           "phase": "build",   "type": "ورشة",   "title": "الورشة الثانية: رفع الإنتاجية بالذكاء الاصطناعي", "desc": "من AI Lab." },
-    { "date": "",           "phase": "build",   "type": "مشاريع", "title": "تكوين فرق المشاريع والتحديات", "desc": "فرق صغيرة متعددة المهارات تبني نماذج أولية." },
+    { "date": "",           "phase": "build",   "type": "ورشة",   "title": "الورشة الأولى: مدخل إلى الذكاء الاصطناعي وهندسة الأوامر", "desc": "تعريف بالذكاء الاصطناعي وأنواعه، وهندسة الأوامر. من AI Lab.", "dept": "lab" },
+    { "date": "",           "phase": "build",   "type": "ورشة",   "title": "الورشة الثانية: رفع الإنتاجية بالذكاء الاصطناعي", "desc": "من AI Lab.", "dept": "lab" },
+    { "date": "",           "phase": "build",   "type": "مشاريع", "title": "تكوين فرق المشاريع والتحديات", "desc": "فرق صغيرة متعددة المهارات تبني نماذج أولية.", "dept": "forge" },
     { "date": "",           "phase": "closing", "type": "معرض",   "title": "المعرض الختامي وتسليم الراية", "desc": "عرض المشاريع، والتقرير النهائي، وتسليم الراية للدفعة الجاية." }
   ]
 }
