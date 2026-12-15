@@ -491,7 +491,7 @@ PREVIEW = {
   <circle cx="150" cy="148" r="36" class="pv-geo3"/>
   <path d="M150 120c-13 0-23 10-23 23 0 17 23 37 23 37s23-20 23-37c0-13-10-23-23-23z" class="pv-pin"/><circle cx="150" cy="143" r="8" class="pv-pin-dot"/>
   <g class="pv-dots"><circle cx="92" cy="114" r="5"/><circle cx="204" cy="100" r="5"/><circle cx="210" cy="186" r="5"/><circle cx="96" cy="192" r="5"/><circle cx="128" cy="218" r="5"/><circle cx="186" cy="222" r="5"/></g>
-  <text x="150" y="282" text-anchor="middle" class="pv-dim" font-size="11">داخل الحرم الأكاديمي فقط</text>
+  <text x="150" y="282" text-anchor="middle" class="pv-dim" font-size="11">داخل موقع التدريب فقط</text>
   <rect x="300" y="22" width="156" height="256" rx="24" class="pv-phone"/>
   <rect x="352" y="32" width="52" height="6" rx="3" class="pv-ln2"/>
   <text x="442" y="66" text-anchor="end" class="pv-ink" font-size="14" font-weight="800">سجّل حضورك الآن</text>
@@ -502,6 +502,48 @@ PREVIEW = {
   <rect x="314" y="200" width="128" height="26" rx="8" class="pv-card pv-hl"/><circle cx="328" cy="213" r="6" class="pv-now-c"/><text x="430" y="217" text-anchor="end" class="pv-ink">المحاضرة الثالثة</text>
   <rect x="314" y="232" width="128" height="26" rx="8" class="pv-card"/><circle cx="328" cy="245" r="6" class="pv-wait"/><text x="430" y="249" text-anchor="end" class="pv-dim">المحاضرة الرابعة</text></g>
   <path d="M325 149l2 2 4-4M325 181l2 2 4-4" class="pv-tick"/></svg>''',
+ 'evacuation': '''<svg class="pv" viewBox="0 0 480 300" aria-hidden="true">
+  <rect x="6" y="6" width="468" height="288" rx="18" class="pv-frame"/>
+  <rect x="22" y="20" width="436" height="34" rx="10" class="pv-card"/>
+  <path d="M440 27l10 4v7c0 6-4 10-10 12-6-2-10-6-10-12v-7z" class="pv-pin"/><path d="M436 38l3 3 5-6" class="pv-tick"/>
+  <text x="424" y="42" text-anchor="end" class="pv-ink" font-size="14" font-weight="800">مأمن</text>
+  <text x="384" y="42" text-anchor="end" class="pv-mono pv-dim" font-size="9">MA'MAN</text>
+  <rect x="30" y="28" width="52" height="18" rx="9" class="pv-demo"/><text x="56" y="41" text-anchor="middle" class="pv-mono pv-demo-t" font-size="9">DEMO</text>
+  <rect x="22" y="66" width="190" height="212" rx="14" class="pv-card pv-hl"/>
+  <circle cx="117" cy="156" r="56" class="pv-track"/><circle cx="117" cy="156" r="56" class="pv-arc" pathLength="100" stroke-dasharray="82 100" transform="rotate(-90 117 156)"/>
+  <text x="117" y="160" text-anchor="middle" class="pv-mono pv-ink" font-size="24">369</text>
+  <text x="117" y="180" text-anchor="middle" class="pv-mono pv-dim" font-size="10">/ 447</text>
+  <text x="117" y="250" text-anchor="middle" class="pv-ink" font-size="13" font-weight="800">الحصر المباشر</text>
+  <circle cx="66" cy="250" r="4" class="pv-live"/>
+  <g><rect x="224" y="66" width="113" height="100" rx="12" class="pv-card"/><text x="325" y="112" text-anchor="end" class="pv-mono pv-ink" font-size="22">18</text><text x="325" y="138" text-anchor="end" class="pv-dim" font-size="11">مبنى في الخطة</text>
+  <rect x="345" y="66" width="113" height="100" rx="12" class="pv-card"/><text x="446" y="112" text-anchor="end" class="pv-mono pv-ink" font-size="22">01:42</text><text x="446" y="138" text-anchor="end" class="pv-dim" font-size="11">متوسط الإخلاء</text>
+  <rect x="224" y="178" width="113" height="100" rx="12" class="pv-card"/><text x="325" y="224" text-anchor="end" class="pv-mono pv-ink" font-size="22">2</text><text x="325" y="250" text-anchor="end" class="pv-dim" font-size="11">نقاط تجمّع</text>
+  <rect x="345" y="178" width="113" height="100" rx="12" class="pv-card"/><text x="446" y="224" text-anchor="end" class="pv-mono pv-or" font-size="22">100%</text><text x="446" y="250" text-anchor="end" class="pv-dim" font-size="11">اكتمال الحصر</text></g>
+  <path d="M236 82v14M236 82h10l-3 4 3 4h-10" class="pv-flag"/></svg>''',
+ 'vision': '''<svg class="pv" viewBox="0 0 480 300" aria-hidden="true">
+  <rect x="6" y="6" width="468" height="288" rx="18" class="pv-frame"/>
+  <rect x="22" y="22" width="268" height="256" rx="14" class="pv-scene"/>
+  <path d="M22 232h268" class="pv-floor"/>
+  <rect x="32" y="32" width="104" height="18" rx="9" class="pv-pill"/><text x="84" y="45" text-anchor="middle" class="pv-mono pv-ink" font-size="9">YOLO11 · BROWSER</text>
+  <circle cx="80" cy="122" r="12" class="pv-body"/><path d="M66 120a14 14 0 0 1 28 0z" class="pv-helmet"/>
+  <rect x="63" y="136" width="34" height="64" rx="12" class="pv-body"/><rect x="66" y="142" width="28" height="36" rx="6" class="pv-vest"/><path d="M66 160h28" class="pv-stripe"/>
+  <rect x="67" y="198" width="10" height="32" rx="4" class="pv-body"/><rect x="83" y="198" width="10" height="32" rx="4" class="pv-body"/>
+  <rect x="54" y="100" width="52" height="132" rx="6" class="pv-box pv-box-ok"/><rect x="54" y="86" width="66" height="15" rx="4" class="pv-ok"/><text x="87" y="97" text-anchor="middle" class="pv-mono pv-tag-t" font-size="9">PPE ✓ 0.91</text>
+  <circle cx="160" cy="130" r="12" class="pv-body"/><rect x="143" y="144" width="34" height="58" rx="12" class="pv-body"/>
+  <rect x="150" y="200" width="9" height="30" rx="4" class="pv-body"/><rect x="162" y="200" width="9" height="30" rx="4" class="pv-body"/>
+  <rect x="143" y="113" width="34" height="34" rx="6" class="pv-box pv-box-bad"/><rect x="143" y="98" width="82" height="15" rx="4" class="pv-bad"/><text x="184" y="109" text-anchor="middle" class="pv-tag-w" font-size="9">بدون خوذة · 0.78</text>
+  <rect x="206" y="178" width="46" height="32" rx="4" class="pv-lift"/><rect x="212" y="152" width="26" height="26" rx="3" class="pv-cab"/>
+  <rect x="252" y="132" width="6" height="80" class="pv-mast"/><path d="M258 208h24" class="pv-fork"/>
+  <circle cx="218" cy="216" r="8" class="pv-wheel"/><circle cx="244" cy="216" r="8" class="pv-wheel"/>
+  <rect x="200" y="126" width="86" height="100" rx="6" class="pv-box pv-box-k"/><rect x="200" y="111" width="76" height="15" rx="4" class="pv-k"/><text x="238" y="122" text-anchor="middle" class="pv-mono pv-tag-t" font-size="9">Forklift 0.88</text>
+  <rect x="302" y="22" width="156" height="256" rx="14" class="pv-card"/>
+  <text x="446" y="46" text-anchor="end" class="pv-ink" font-size="12" font-weight="800">تحليل المخاطر · JHA</text>
+  <g font-size="9.5"><rect x="312" y="58" width="136" height="64" rx="8" class="pv-card"/><rect x="444" y="58" width="4" height="64" rx="2" class="pv-bad"/>
+  <text x="436" y="78" text-anchor="end" class="pv-ink" font-weight="800" font-size="11">بدون خوذة</text><text x="436" y="95" text-anchor="end" class="pv-dim">الخطر: إصابة بالرأس</text><text x="436" y="111" text-anchor="end" class="pv-or">التحكّم: إلزام الخوذة</text>
+  <rect x="312" y="130" width="136" height="64" rx="8" class="pv-card"/><rect x="444" y="130" width="4" height="64" rx="2" class="pv-k"/>
+  <text x="436" y="150" text-anchor="end" class="pv-ink" font-weight="800" font-size="11">رافعة شوكية</text><text x="436" y="167" text-anchor="end" class="pv-dim">الخطر: اصطدام</text><text x="436" y="183" text-anchor="end" class="pv-kt">التحكّم: مسار للمشاة</text>
+  <rect x="312" y="202" width="136" height="64" rx="8" class="pv-card"/><rect x="444" y="202" width="4" height="64" rx="2" class="pv-ok"/>
+  <text x="436" y="222" text-anchor="end" class="pv-ink" font-weight="800" font-size="11">معدات الوقاية</text><text x="436" y="239" text-anchor="end" class="pv-dim">مطابق</text><text x="436" y="255" text-anchor="end" class="pv-okt">بانتظار تأكيد المفتّش</text></g></svg>''',
 }
 PROJ = json.loads((SITE / 'data' / 'projects.json').read_text(encoding='utf-8'))['projects']
 TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
@@ -527,7 +569,7 @@ projects = head('Club projects', 'مشاريع النادي', 'مشاريع حق
     <p>عندك فكرة؟ قسم Visions يستقبلها ويقيّمها، وقسم AI Forge يساعدك تحوّلها لمشروع يشتغل وينعرض هنا.</p></div>
     <div class="cta"><a class="btn btn-teal" href="/stations/ai-forge-visions#visions">شارك فكرتك</a><a class="btn btn-ghost" href="/join">انضم للنادي</a></div></div>
 </div></section>'''
-write('projects.html', page('/projects', 'مشاريع النادي | نادي الذكاء الاصطناعي', 'مشاريع حقيقية من نادي الذكاء الاصطناعي: الشاشة التدريبية الذكية ومنصة التحضير الذكي.', projects, body_attrs='data-page="projects"', quote=False))
+write('projects.html', page('/projects', 'مشاريع النادي | نادي الذكاء الاصطناعي', 'مشاريع حقيقية من نادي الذكاء الاصطناعي: الشاشة التدريبية الذكية، والتحضير الذكي، ومأمن للإخلاء، ورؤية السلامة.', projects, body_attrs='data-page="projects"', quote=False))
 
 # ---------------------------------------------------------------- library
 lib = head('Library', 'المكتبة', 'منصات تعلّم موثوقة، وبرومبتات جاهزة تنسخها وتعدّلها على احتياجك.') + '''

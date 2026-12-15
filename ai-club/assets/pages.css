@@ -379,3 +379,12 @@
 .next-proj h2{margin:0 0 4px}
 .np-plus{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;font-size:32px;font-weight:300;color:var(--teal);border:2px dashed color-mix(in srgb,var(--teal) 60%,transparent)}
 @media (max-width:860px){.next-proj{grid-template-columns:1fr;text-align:right}}
+.pv-demo{fill:color-mix(in srgb,#f26b3a 22%,#0f1e31);stroke:#f26b3a}.pv-demo-t{fill:#f6a27f}
+.pv-flag{fill:none;stroke:var(--k);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pv-scene{fill:#0d1a2b;stroke:#1d3047}.pv-floor{stroke:#1d3047;stroke-width:2}
+.pv-body{fill:#2a3f58}.pv-helmet{fill:#e7b85c}.pv-vest{fill:#f26b3a}.pv-stripe{stroke:#fff;stroke-width:2;opacity:.75}
+.pv-lift{fill:#e7b85c;opacity:.85}.pv-cab{fill:none;stroke:#7d90a6;stroke-width:2}.pv-mast{fill:#7d90a6}.pv-fork{stroke:#7d90a6;stroke-width:3;stroke-linecap:round}
+.pv-wheel{fill:#081321;stroke:#7d90a6;stroke-width:3}
+.pv-box{fill:none;stroke-width:2}.pv-box-ok{stroke:#3fbf7f}.pv-box-bad{stroke:#f26b3a}.pv-box-k{stroke:#e7b85c;stroke-dasharray:6 4}
+.pv-bad{fill:#f26b3a}.pv-k{fill:#e7b85c}.pv-tag-t{fill:#071321;font-weight:700}.pv-tag-w{fill:#fff;font-weight:700}
+.pv-kt{fill:#e7b85c}.pv-okt{fill:#3fbf7f}
