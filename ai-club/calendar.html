@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>التقويم | نادي الذكاء الاصطناعي</title>
-<meta name="description" content="فعاليات نادي الذكاء الاصطناعي بالتاريخ الميلادي والهجري، مع إضافة لتقويمك.">
+<meta name="description" content="تقويم نادي الذكاء الاصطناعي وتقويم جلسات برنامج الذكاء الاصطناعي، بالميلادي والهجري.">
 <meta name="theme-color" content="#07111d">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta property="og:type" content="website"><meta property="og:locale" content="ar_SA">
-<meta property="og:title" content="التقويم | نادي الذكاء الاصطناعي"><meta property="og:description" content="فعاليات نادي الذكاء الاصطناعي بالتاريخ الميلادي والهجري، مع إضافة لتقويمك.">
+<meta property="og:title" content="التقويم | نادي الذكاء الاصطناعي"><meta property="og:description" content="تقويم نادي الذكاء الاصطناعي وتقويم جلسات برنامج الذكاء الاصطناعي، بالميلادي والهجري.">
 <meta property="og:url" content="https://ewa-ai.vercel.app/calendar"><meta property="og:image" content="https://ewa-ai.vercel.app/img/og-card.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://ewa-ai.vercel.app/calendar">
@@ -16,14 +16,14 @@
 <link rel="preload" href="/fonts/tajawal-800-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <script>(function(){var d=document.documentElement;d.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('entering');try{var t=localStorage.getItem('aiclub-theme');if(t==='light')d.dataset.theme='light'}catch(e){}})()</script>
 <link rel="stylesheet" href="/assets/club.css"><link rel="stylesheet" href="/assets/pages.css">
-<script defer src="/assets/club.js"></script><script defer src="/assets/common-data.js"></script><script defer src="/assets/calendar.js"></script>
+<script defer src="/assets/club.js"></script><script defer src="/assets/common-data.js"></script><script defer src="/assets/calendar.js"></script><script defer src="/assets/progcal.js"></script>
 </head>
 <body data-page="calendar">
 <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
 <header class="nav">
   <div class="nav-in">
     <a href="/" class="brand" aria-label="نادي الذكاء الاصطناعي، الرئيسية"><svg class="robot" viewBox="0 0 120 120" aria-hidden="true"><g class="r-sig"><circle cx="60" cy="13" r="9"/><circle cx="60" cy="13" r="14"/></g><path class="r-line" d="M60 30V17"/><circle class="r-ant" cx="60" cy="13" r="4.5"/><path class="r-line r-head" d="M36 30H84L94 40V76L84 88H36L26 76V40Z"/><path class="r-line" d="M26 58H18M94 58H102"/><circle class="r-ear" cx="14.5" cy="58" r="4"/><circle class="r-ear" cx="105.5" cy="58" r="4"/><path class="r-line r-circ" d="M48 56L60 46L72 56L68 72H52Z"/><g class="r-nodes"><circle cx="36" cy="30" r="3"/><circle cx="84" cy="30" r="3"/><circle cx="94" cy="40" r="3"/><circle cx="94" cy="76" r="3"/><circle cx="84" cy="88" r="3"/><circle cx="36" cy="88" r="3"/><circle cx="26" cy="76" r="3"/><circle cx="26" cy="40" r="3"/><circle cx="60" cy="46" r="2.6"/><circle cx="52" cy="72" r="2.6"/><circle cx="68" cy="72" r="2.6"/></g><g class="r-eyes"><circle class="r-ring" cx="48" cy="56" r="7"/><circle class="r-ring" cx="72" cy="56" r="7"/><circle class="r-pupil" cx="48" cy="56" r="3.6"/><circle class="r-pupil" cx="72" cy="56" r="3.6"/></g></svg><span><b>نادي الذكاء الاصطناعي</b><small>AI CLUB · 2026-27</small></span></a>
-    <ul class="links"><li><a href="/">الرئيسية</a></li><li><a href="/about">عن النادي</a></li><li><a href="/stations">الأقسام</a></li><li><a href="/calendar">التقويم</a></li><li><a href="/projects">المشاريع</a></li><li><a href="/ask">اسأل النادي</a></li><li class="more"><button type="button" aria-expanded="false">المزيد ▾</button><div class="more-menu"><a href="/library">المكتبة</a><a href="/heroes">أبطال النادي</a></div></li></ul>
+    <ul class="links"><li><a href="/">الرئيسية</a></li><li><a href="/about">عن النادي</a></li><li><a href="/stations">الأقسام</a></li><li><a href="/events">الفعاليات</a></li><li><a href="/calendar">التقويم</a></li><li><a href="/projects">المشاريع</a></li><li class="more"><button type="button" aria-expanded="false">المزيد ▾</button><div class="more-menu"><a href="/library">المكتبة</a><a href="/heroes">أبطال النادي</a></div></li></ul>
     <div class="acts">
       <button class="icon-btn" type="button" id="themeBtn" aria-label="تبديل الوضع الفاتح والداكن"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g id="themeIco"></g></svg></button>
       <a class="btn btn-white btn-sm" href="/portal">دخول قادة النادي</a>
@@ -32,10 +32,22 @@
     </div>
   </div>
 </header>
-<nav class="mnav" aria-label="القائمة"><button class="icon-btn x" type="button" aria-label="إغلاق القائمة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><a href="/">الرئيسية</a><a href="/about">عن النادي</a><a href="/stations">الأقسام</a><a href="/calendar">التقويم</a><a href="/projects">المشاريع</a><a href="/ask">اسأل النادي</a><a href="/library">المكتبة</a><a href="/heroes">أبطال النادي</a><a href="/portal">دخول قادة النادي</a></nav>
+<nav class="mnav" aria-label="القائمة"><button class="icon-btn x" type="button" aria-label="إغلاق القائمة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><a href="/">الرئيسية</a><a href="/about">عن النادي</a><a href="/stations">الأقسام</a><a href="/events">الفعاليات</a><a href="/calendar">التقويم</a><a href="/projects">المشاريع</a><a href="/library">المكتبة</a><a href="/heroes">أبطال النادي</a><a href="/portal">دخول قادة النادي</a></nav>
 <main id="main">
-<section class="page-head"><div class="wrap ph-grid"><div class="reveal"><div class="trace" aria-hidden="true"><i></i><span></span></div><span class="kicker">Calendar</span><h1>تقويم النادي</h1><p>الفصل من 10 ديسمبر 2026 إلى 20 مارس 2027. التواريخ بالميلادي والهجري، وتقدر تضيف أي فعالية لتقويمك.</p></div></div></section>
+<section class="page-head"><div class="wrap ph-grid"><div class="reveal"><div class="trace" aria-hidden="true"><i></i><span></span></div><span class="kicker">Calendar</span><h1>التقويم</h1><p>تقويم النادي وتقويم برنامج الذكاء الاصطناعي في مكان واحد، بالميلادي والهجري.</p></div></div></section>
 <section class="block" style="padding-top:10px"><div class="wrap">
+  <div class="cal-switch reveal">
+    <span class="cs-lbl">اختر التقويم:</span>
+    <div class="dd" id="calDD">
+      <button class="dd-btn" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="dd-dot"></span><b id="ddLabel">التقويم العام</b><svg class="dd-car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+      <ul class="dd-menu" role="listbox" aria-label="التقويمات">
+        <li role="option" data-view="general" aria-selected="true"><span class="dd-dot"></span><div><b>التقويم العام</b><small>فعاليات النادي ومراحل الفصل</small></div></li>
+        <li role="option" data-view="program" aria-selected="false"><span class="dd-dot"></span><div><b>تقويم برنامج الذكاء الاصطناعي</b><small>جلسات البرنامج من أبريل 2026 إلى أبريل 2027</small></div></li>
+      </ul>
+    </div>
+  </div>
+
+  <div id="calGeneral" data-view-pane="general">
   <div class="phases" id="phases"></div>
   <div class="cal-grid">
     <div class="panel cal reveal">
@@ -50,6 +62,26 @@
       <ul class="ev-list" id="evList" aria-live="polite"><li class="empty">تُحمَّل الفعاليات…</li></ul>
     </div>
   </div>
+  </div>
+
+  <div id="calProgram" data-view-pane="program" hidden>
+    <div class="pg-head">
+      <div><span class="pg-kick"><i class="live-dot"></i>كل جلسات البرنامج: اللي أخذناها واللي جاية</span>
+        <h2>تقويم البرنامج <span class="grad-text" id="pgMonthTitle"></span></h2><p class="pg-hj" id="pgHijri"></p></div>
+      <div class="pg-nav"><button class="icon-btn" type="button" id="pgPrev" aria-label="الشهر السابق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button><button class="btn btn-ghost btn-sm" type="button" id="pgToday">اليوم</button><button class="icon-btn" type="button" id="pgNext" aria-label="الشهر التالي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button></div>
+    </div>
+    <div class="pg-months" id="pgMonths" role="tablist" aria-label="أشهر البرنامج"></div>
+    <div class="pg-legend"><span><i class="lg ex"></i>أسبوع الاختبارات</span><span><i class="lg pj"></i>المشاريع</span><span><i class="lg hol"></i>إجازة</span><span><i class="lg td"></i>اليوم</span><span><i class="lg dn"></i>تم أخذها</span></div>
+    <div class="pg-grid">
+      <div class="panel pg-cal">
+        <div class="pg-days" aria-hidden="true"><span>الأحد</span><span>الاثنين</span><span>الثلاثاء</span><span>الأربعاء</span><span>الخميس</span><span class="we">الجمعة</span><span class="we">السبت</span></div>
+        <div class="pg-cells" id="pgCells"></div>
+        <ul class="pg-list" id="pgList"></ul>
+      </div>
+      <aside class="panel pg-side" id="pgSide" aria-live="polite"></aside>
+    </div>
+    <p class="credit">المصدر: بيانات <a class="olink" href="/projects#smart-screen">الشاشة التدريبية الذكية</a>. المواعيد قابلة للتغيير حسب الأكاديمية.</p>
+  </div>
 </div></section>
 </main>
 
@@ -58,8 +90,8 @@
     <div class="foot-grid">
       <div><a href="/" class="brand"><svg class="robot" viewBox="0 0 120 120" aria-hidden="true"><g class="r-sig"><circle cx="60" cy="13" r="9"/><circle cx="60" cy="13" r="14"/></g><path class="r-line" d="M60 30V17"/><circle class="r-ant" cx="60" cy="13" r="4.5"/><path class="r-line r-head" d="M36 30H84L94 40V76L84 88H36L26 76V40Z"/><path class="r-line" d="M26 58H18M94 58H102"/><circle class="r-ear" cx="14.5" cy="58" r="4"/><circle class="r-ear" cx="105.5" cy="58" r="4"/><path class="r-line r-circ" d="M48 56L60 46L72 56L68 72H52Z"/><g class="r-nodes"><circle cx="36" cy="30" r="3"/><circle cx="84" cy="30" r="3"/><circle cx="94" cy="40" r="3"/><circle cx="94" cy="76" r="3"/><circle cx="84" cy="88" r="3"/><circle cx="36" cy="88" r="3"/><circle cx="26" cy="76" r="3"/><circle cx="26" cy="40" r="3"/><circle cx="60" cy="46" r="2.6"/><circle cx="52" cy="72" r="2.6"/><circle cx="68" cy="72" r="2.6"/></g><g class="r-eyes"><circle class="r-ring" cx="48" cy="56" r="7"/><circle class="r-ring" cx="72" cy="56" r="7"/><circle class="r-pupil" cx="48" cy="56" r="3.6"/><circle class="r-pupil" cx="72" cy="56" r="3.6"/></g></svg><span><b>نادي الذكاء الاصطناعي</b><small>AI CLUB</small></span></a>
         <p style="color:var(--mute);font-size:15px;margin-top:12px;max-width:320px">نادٍ تطبيقي في أكاديمية الطاقة والمياه، يديره المتدربون تحت مظلة قسم الابتكار والإبداع.</p></div>
-      <div><h4>الأقسام</h4><ul><li><a href="/stations/ai-lab" class="ltr">AI Lab</a></li><li><a href="/stations/ai-forge-visions" class="ltr">AI Forge & Visions</a></li><li><a href="/stations/creative-studio" class="ltr">Creative Studio</a></li><li><a href="/stations/ai-speaker" class="ltr">AI Speaker</a></li><li><a href="/stations/ai-connect" class="ltr">AI Connect</a></li></ul></div>
-      <div><h4>النادي</h4><ul><li><a href="/about">عن النادي</a></li><li><a href="/calendar">التقويم</a></li><li><a href="/projects">مشاريع Visions</a></li><li><a href="/library">المكتبة</a></li></ul></div>
+      <div><h4>الأقسام</h4><ul><li><a href="/stations/ai-lab" class="ltr">AI Lab</a></li><li><a href="/stations/ai-forge-visions" class="ltr">Projects & Visions</a></li><li><a href="/stations/creative-studio" class="ltr">Creative Studio</a></li><li><a href="/stations/ai-speaker" class="ltr">AI Speaker</a></li><li><a href="/stations/ai-connect" class="ltr">AI Connect</a></li></ul></div>
+      <div><h4>النادي</h4><ul><li><a href="/about">عن النادي</a></li><li><a href="/events">الفعاليات</a></li><li><a href="/calendar">التقويم</a></li><li><a href="/projects">مشاريع Visions</a></li><li><a href="/library">المكتبة</a></li></ul></div>
       <div><h4>تواصل</h4><ul><li><a href="/ask">اسأل الروبوت</a></li><li><a href="/join">انضم للنادي</a></li><li><a href="/portal">دخول قادة النادي</a></li></ul></div>
     </div>
     <div class="foot-line">

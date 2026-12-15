@@ -5,7 +5,7 @@ const root = document.documentElement;
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const JOIN_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSePc471euGqAoPDGPiZRloigD1MBk50SrgGM7idbElst44Fdg/viewform';
+const JOIN_URL = 'https://forms.gle/QdGRA4kTFqQmSG4C9';
 const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const DAYS = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -90,7 +90,7 @@ if (!reduced) {
 const norm = s => String(s).toLowerCase().replace(/[ً-ْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[؟?!.,،]/g, ' ');
 const DEPTS = [
   {k:['ai lab','لاب','تدريب','التطوير','ورش','ورشه','دورات'], t:'AI Lab · التدريب والتطوير', u:'/stations/ai-lab', d:'ورش تطبيقية بدل المحاضرات، وجلسة AI Byte كل أسبوع، ودورات لكل المستويات.'},
-  {k:['forge','مشاريع','مشروع','نموذج'], t:'AI Forge · المشاريع', u:'/stations/ai-forge-visions#forge', d:'يحوّل الأفكار لمشاريع ونماذج أولية بفرق متعددة المهارات.'},
+  {k:['forge','projects','مشاريع','مشروع','نموذج'], t:'Projects · المشاريع', u:'/stations/ai-forge-visions#forge', d:'يحوّل الأفكار لمشاريع ونماذج أولية بفرق متعددة المهارات.'},
   {k:['visions','رويه','الرؤي','رؤى'], t:'Visions · الرؤى', u:'/stations/ai-forge-visions#visions', d:'يستقبل أفكار المتدربين ويقيّمها ويرافق صاحبها لين النموذج الأولي.\nومن مشاريعه: الشاشة التدريبية الذكية، والتحضير الذكي، ومأمن، ورؤية السلامة. <a href="/projects">المشاريع ←</a>'},
   {k:['creative','studio','تصميم','استوديو','ستوديو'], t:'Creative Studio · التصميم والفعاليات', u:'/stations/creative-studio', d:'فعاليات النادي وتصاميمه ومحتواه المرئي.'},
   {k:['speaker','خطابه','القاء','عرض','تقديم'], t:'AI Speaker · الخطابة والإلقاء', u:'/stations/ai-speaker', d:'جلسة إلقاء كل أسبوع، ونجهّزك تعرض فكرتك بثقة.'},
@@ -123,7 +123,7 @@ async function answer(raw){
   }
   const dep = DEPTS.find(d => has(q, d.k));
   if (dep && !has(q, ['اقسام','الاقسام','كل الاقسام'])) return `<b>${dep.t}</b>\n${dep.d}\n<a href="${dep.u}">افتح صفحة القسم ←</a>`;
-  if (has(q, ['قسم','اقسام','الاقسام','فريق'])) return 'عندنا خمس أقسام:\n' + DEPTS.filter(d => d.t !== 'Visions · الرؤى').map(d => `• <a href="${d.u}">${d.t.replace('AI Forge · المشاريع','AI Forge & Visions · المشاريع والرؤى')}</a>`).join('\n') + '\nوممثل المتدربين (Trainee Voice) يوصل ملاحظاتكم لإدارة النادي.';
+  if (has(q, ['قسم','اقسام','الاقسام','فريق'])) return 'عندنا خمس أقسام:\n' + DEPTS.filter(d => d.t !== 'Visions · الرؤى').map(d => `• <a href="${d.u}">${d.t.replace('Projects · المشاريع','Projects & Visions · المشاريع والرؤى')}</a>`).join('\n') + '\nوممثل المتدربين (Trainee Voice) يوصل ملاحظاتكم لإدارة النادي.';
   if (has(q, ['متي','فعاليه','فعاليات','التدشين','الدوره','موعد','تقويم','الجايه','القادمه','وقت'])) {
     const ev = nextEvents(await loadEvents());
     if (!ev.length) return 'ما فيه فعاليات معلنة الحين. تابع <a href="/calendar">التقويم</a>.';

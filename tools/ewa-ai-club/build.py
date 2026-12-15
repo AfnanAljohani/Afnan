@@ -28,11 +28,11 @@ CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 
 ICON = lambda d, w=2: f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{d}</svg>'
 ARROW = ICON('<path d="M19 12H5M11 18l-6-6 6-6"/>')
 
-NAV_LINKS = [('/', 'الرئيسية'), ('/about', 'عن النادي'), ('/stations', 'الأقسام'), ('/calendar', 'التقويم'), ('/projects', 'المشاريع'), ('/ask', 'اسأل النادي')]
+NAV_LINKS = [('/', 'الرئيسية'), ('/about', 'عن النادي'), ('/stations', 'الأقسام'), ('/events', 'الفعاليات'), ('/calendar', 'التقويم'), ('/projects', 'المشاريع')]
 MORE = [('/library', 'المكتبة'), ('/heroes', 'أبطال النادي')]
 DEPTS = [  # slug, number, English, Arabic, color
   ('ai-lab', '01', 'AI Lab', 'التدريب والتطوير', '#f26b3a'),
-  ('ai-forge-visions', '02', 'AI Forge & Visions', 'المشاريع والرؤى', '#e7b85c'),
+  ('ai-forge-visions', '02', 'Projects & Visions', 'المشاريع والرؤى', '#e7b85c'),
   ('creative-studio', '03', 'Creative Studio', 'التصميم والفعاليات', '#e2559b'),
   ('ai-speaker', '04', 'AI Speaker', 'الخطابة والإلقاء', '#5aa0f0'),
   ('ai-connect', '05', 'AI Connect', 'العلاقات العامة', '#3fbf7f'),
@@ -67,7 +67,7 @@ def footer(quote=True):
       <div><a href="/" class="brand">{ROBOT}<span><b>نادي الذكاء الاصطناعي</b><small>AI CLUB</small></span></a>
         <p style="color:var(--mute);font-size:15px;margin-top:12px;max-width:320px">نادٍ تطبيقي في أكاديمية الطاقة والمياه، يديره المتدربون تحت مظلة قسم الابتكار والإبداع.</p></div>
       <div><h4>الأقسام</h4><ul>{depts}</ul></div>
-      <div><h4>النادي</h4><ul><li><a href="/about">عن النادي</a></li><li><a href="/calendar">التقويم</a></li><li><a href="/projects">مشاريع Visions</a></li><li><a href="/library">المكتبة</a></li></ul></div>
+      <div><h4>النادي</h4><ul><li><a href="/about">عن النادي</a></li><li><a href="/events">الفعاليات</a></li><li><a href="/calendar">التقويم</a></li><li><a href="/projects">مشاريع Visions</a></li><li><a href="/library">المكتبة</a></li></ul></div>
       <div><h4>تواصل</h4><ul><li><a href="/ask">اسأل الروبوت</a></li><li><a href="/join">انضم للنادي</a></li><li><a href="/portal">دخول قادة النادي</a></li></ul></div>
     </div>
     <div class="foot-line">
@@ -125,12 +125,14 @@ def write(rel, text):
 
 # ---------------------------------------------------------------- home
 vb, qd = (HERE / 'qr-join.txt').read_text().split('\n', 1)
+_vf, _qf = (HERE / 'qr-form.txt').read_text().split('\n', 1)
+QR_FORM = f'<svg class="qr-code" viewBox="{_vf}" role="img" aria-label="رمز QR لنموذج الانضمام"><path d="{_qf.strip()}" fill="currentColor"/></svg>'
 QR = f'<svg class="qr-code" viewBox="{vb}" role="img" aria-label="رمز QR لصفحة الانضمام"><path d="{qd.strip()}" fill="currentColor"/></svg>'
 
 GATES = [
   ('/about', 'عن النادي', 'الفكرة والأهداف والقيم، وكيف يشتغل النادي.', '#22b0ad', 'about'),
   ('/stations', 'الأقسام', 'خمس محطات، كل وحدة لها فريقها ولونها.', '#e7b85c', 'stations'),
-  ('/calendar', 'التقويم', 'الدورة والتدشين والورش، بالهجري والميلادي.', '#5aa0f0', 'calendar'),
+  ('/events', 'الفعاليات', 'الدورات والورش واللقاءات، بتفاصيلها ومواعيدها.', '#5aa0f0', 'calendar'),
   ('/projects', 'مشاريع Visions', 'مشاريع حقيقية شغّالة من قسم Visions.', '#e2559b', 'projects'),
   ('/ask', 'اسأل النادي', 'روبوت النادي يجاوبك على طول.', '#3fbf7f', 'ask'),
   ('/library', 'المكتبة', 'منصات تعلّم وبرومبتات جاهزة لكل قسم.', '#f26b3a', 'library'),
@@ -190,7 +192,7 @@ home = f'''<section class="hero" aria-labelledby="heroTitle">
 <i>4</i>    president  = <s>"Afnan Aljohani"</s>
 <i>5</i>    vice       = <s>"Sara Al-Shamrani"</s>
 <i>6</i>    supervisor = <s>"Dr. Mo Medwani"</s>
-<i>7</i>    stations   = [<s>"AI Lab"</s>, <s>"AI Forge &amp; Visions"</s>,
+<i>7</i>    stations   = [<s>"AI Lab"</s>, <s>"Projects &amp; Visions"</s>,
 <i>8</i>                  <s>"Creative Studio"</s>, <s>"AI Speaker"</s>, <s>"AI Connect"</s>]
 <i>9</i>    season     = (<s>"2026-12"</s>, <s>"2027-03"</s>)
 <i>10</i>
@@ -199,7 +201,15 @@ home = f'''<section class="hero" aria-labelledby="heroTitle">
       <div class="code-foot"><span><i></i>status: running</span><span class="ltr">UTF-8 · LF</span></div>
     </figure>
   </div>
-</section>'''
+</section>
+<section class="join-end" id="join-form"><div class="wrap">
+  <div class="je panel reveal">
+    <div class="je-tx"><span class="kicker">Join us</span><h2>انضم لنادي الذكاء الاصطناعي</h2>
+      <p>النادي مفتوح لكل المتدربين. سجّل في نموذج الانضمام، واختر القسم أو الفعاليات اللي تهمك، وبنتواصل معك.</p>
+      <div class="cta"><a class="btn btn-teal" href="https://forms.gle/QdGRA4kTFqQmSG4C9" target="_blank" rel="noopener">سجّل في نموذج الانضمام ↗</a><a class="btn btn-ghost" href="/join">وش الأقسام اللي أقدر أنضم لها؟</a></div></div>
+    <a class="je-qr" href="https://forms.gle/QdGRA4kTFqQmSG4C9" target="_blank" rel="noopener" aria-label="نموذج الانضمام">{QR_FORM}<small>امسح الرمز وسجّل</small></a>
+  </div>
+</div></section>'''.replace('{QR_FORM}', QR_FORM)
 write('index.html', page('/', 'نادي الذكاء الاصطناعي · أكاديمية الطاقة والمياه', 'لا نتعلّم الذكاء الاصطناعي، نصنع أثره. نادٍ تطبيقي لمتدربي أكاديمية الطاقة والمياه.',
                          home, js=('home.js',), body_attrs='data-page="home"'))
 
@@ -297,7 +307,7 @@ VALUES = [('المسؤولية', 'Ownership', 'نتحمّل المسؤولية �
           ('التعاون', 'Collaboration', 'نشتغل مع بعض، نشارك المعرفة، وندعم بعضنا.'), ('النزاهة', 'Integrity', 'نتواصل بصدق ونتصرّف بشفافية.'),
           ('عقلية النمو', 'Growth Mindset', 'فضول دائم، نرحّب بالملاحظات ونتعلّم من الأخطاء.'), ('التميّز', 'Excellence', 'نسعى للجودة والاتساق والتحسين المستمر.')]
 JOURNEY = [('الفكرة', 'Visions', 'تولد الفكرة وتتقيّم', '#22b0ad'), ('المهارة', 'AI Lab', 'نتعلّم الأدوات اللي نحتاجها', '#f26b3a'),
-           ('المشروع', 'AI Forge', 'نبني النموذج الأولي', '#e7b85c'), ('العرض', 'AI Speaker', 'نعرض الفكرة بثقة', '#5aa0f0'),
+           ('المشروع', 'Projects', 'نبني النموذج الأولي', '#e7b85c'), ('العرض', 'AI Speaker', 'نعرض الفكرة بثقة', '#5aa0f0'),
            ('الإطلاق', 'Creative Studio', 'فعالية وتصميم يليق بها', '#e2559b'), ('الوصول', 'AI Connect', 'نوصلها للأكاديمية والقطاع', '#3fbf7f')]
 goals = ''.join(f'<div class="panel goal reveal" style="--k:{c}"><span class="num">{i+1:02d}</span><h3>{t}</h3><p>{d}</p></div>'
                 for i, ((t, d), c) in enumerate(zip(GOALS, ['#22b0ad', '#f26b3a', '#e7b85c', '#3fbf7f'])))
@@ -454,9 +464,9 @@ ST = {
    offers=[('ورش تطبيقية','كل ورشة فيها تطبيق عملي على مشكلة حقيقية، مو بس شرح.',None),('AI Byte كل أسبوع','عضو من النادي يشرح لزملائه مفهومًا تعلّمه، بشكل قصير ومباشر.',None),('دورات لكل المستويات','دورات بسيطة ومتقدّمة تناسب الجميع، ومستودع موارد مرتّب ترجع له.',('/library','المكتبة'))],
    subs=[dict(id='team', en=None, k='#f26b3a', ic='lab', lead='دعاء برناوي', ini='د', role='قائدة القسم', does=['ترسم خطة الورش والمختبرات للفصل','تختار مقدّمي AI Byte كل أسبوع','تتابع جودة كل ورشة'],
      team=[('ترتيب مستودع الموارد والدورات','مساعدة'),('تنسيق الفرق ومتابعة تقدّمها','مساعدة'),('تجهيز الأجهزة ومساعدة الحضور في الورش','مساعدة')], collab=[])]),
- 'ai-forge-visions': dict(ic='proj', dept='forge visions', tag='هنا الأفكار تصير مشاريع', lead='قسمين يشتغلون مع بعض: Visions يستقبل أفكار المتدربين ويقيّمها، وقسم AI Forge يحوّلها لمشاريع ونماذج أولية بفرق متعددة المهارات.',
+ 'ai-forge-visions': dict(ic='proj', dept='forge visions', tag='هنا الأفكار تصير مشاريع', lead='قسمين يشتغلون مع بعض: Visions يستقبل أفكار المتدربين ويقيّمها، وقسم Projects يحوّلها لمشاريع ونماذج أولية بفرق متعددة المهارات.',
    offers=[('شارك فكرتك','عندك فكرة؟ قسم Visions يستقبلها ويقيّمها ويرافقك لين النموذج الأولي.',('/projects','مشاريع Visions')),('فرق مشاريع','فرق صغيرة متعددة المهارات، كل فريق له مراحل واضحة ومتابعة مستمرة.',None),('من النموذج للمعرض','نجهّز المشاريع للعرض في المعرض الختامي والمسابقات.',None)],
-   subs=[dict(id='forge', en='AI Forge', ar='المشاريع', k='#e7b85c', ic='proj', lead='سلطان بالحارث', ini='س', role='رئيس المشاريع', does=['يكوّن فرق المشاريع الجماعية','يوزّع المراحل ويتابع كل فريق','يجهّز المشاريع للمعرض والمسابقات'],
+   subs=[dict(id='forge', en='Projects', ar='المشاريع', k='#e7b85c', ic='proj', lead='سلطان بالحارث', ini='س', role='رئيس المشاريع', does=['يكوّن فرق المشاريع الجماعية','يوزّع المراحل ويتابع كل فريق','يجهّز المشاريع للمعرض والمسابقات'],
      team=[('متابعة الفرق والمشاريع','مساعد'),('تنظيم المشاريع','مساعدة')], collab=[('مساعدة الفرق في الحلول التقنية','متعاون · قسم ونادي الابتكار'),('مراجعة تصميم المشاريع ودعم البيانات','متعاون · قسم ونادي الابتكار')]),
          dict(id='visions', en='Visions', ar='الرؤى', k='#22b0ad', ic='vis', lead='أبرار عسيري', ini='أ', role='قائدة قسم الرؤى', does=['تستقبل أفكار المتدربين الفردية وتقيّمها','ترافق صاحب الفكرة لين النموذج الأولي'],
      team=[('استقبال الأفكار ومتابعتها','مساعدة')], collab=[])]),
@@ -490,7 +500,7 @@ stations = head('Club stations', 'أقسام النادي', 'خمس محطات �
   <div class="panel pad tv reveal" style="--k:#9d8cf2"><span class="ic">{svgi("voice")}</span><div><span class="kicker ltr">Trainee Voice</span><h3>ممثل المتدربين</h3>
     <p>يوصل احتياجات المتدربين وملاحظاتهم لإدارة النادي، ويتابع الرد عليها. القائد: <b>عبدالرحمن الثقفي</b>.</p></div></div>
 </div></section>'''
-write('stations/index.html', page('/stations', 'أقسام النادي | نادي الذكاء الاصطناعي', 'قيادة النادي ومحطاته الخمس: AI Lab وقسم AI Forge & Visions وCreative Studio وAI Speaker وAI Connect.', stations, body_attrs='data-page="stations"', quote=False))
+write('stations/index.html', page('/stations', 'أقسام النادي | نادي الذكاء الاصطناعي', 'قيادة النادي ومحطاته الخمس: AI Lab وقسم Projects & Visions وCreative Studio وAI Speaker وAI Connect.', stations, body_attrs='data-page="stations"', quote=False))
 
 # ---------------------------------------------------------------- department pages
 def sub_block(sub):
@@ -555,14 +565,28 @@ for i, (s, n, en, ar, c) in enumerate(DEPTS):
                                     js=('common-data.js','station.js'), body_attrs=f'data-page="station" data-dept="{d["dept"]}"', quote=False))
 
 # ---------------------------------------------------------------- calendar
-cal = head('Calendar', 'تقويم النادي', 'الفصل من 10 ديسمبر 2026 إلى 20 مارس 2027. التواريخ بالميلادي والهجري، وتقدر تضيف أي فعالية لتقويمك.') + '''
+CHEV_L = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg>'
+CHEV_R = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>'
+cal = head('Calendar', 'التقويم', 'تقويم النادي وتقويم برنامج الذكاء الاصطناعي في مكان واحد، بالميلادي والهجري.') + f'''
 <section class="block" style="padding-top:10px"><div class="wrap">
+  <div class="cal-switch reveal">
+    <span class="cs-lbl">اختر التقويم:</span>
+    <div class="dd" id="calDD">
+      <button class="dd-btn" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="dd-dot"></span><b id="ddLabel">التقويم العام</b><svg class="dd-car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+      <ul class="dd-menu" role="listbox" aria-label="التقويمات">
+        <li role="option" data-view="general" aria-selected="true"><span class="dd-dot"></span><div><b>التقويم العام</b><small>فعاليات النادي ومراحل الفصل</small></div></li>
+        <li role="option" data-view="program" aria-selected="false"><span class="dd-dot"></span><div><b>تقويم برنامج الذكاء الاصطناعي</b><small>جلسات البرنامج من أبريل 2026 إلى أبريل 2027</small></div></li>
+      </ul>
+    </div>
+  </div>
+
+  <div id="calGeneral" data-view-pane="general">
   <div class="phases" id="phases"></div>
   <div class="cal-grid">
     <div class="panel cal reveal">
-      <div class="cal-head"><button class="icon-btn" type="button" id="calPrev" aria-label="الشهر السابق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+      <div class="cal-head"><button class="icon-btn" type="button" id="calPrev" aria-label="الشهر السابق">{CHEV_R}</button>
         <div><b id="calTitle"></b><small id="calHijri"></small></div>
-        <button class="icon-btn" type="button" id="calNext" aria-label="الشهر التالي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button></div>
+        <button class="icon-btn" type="button" id="calNext" aria-label="الشهر التالي">{CHEV_L}</button></div>
       <div class="cal-days" aria-hidden="true"><span>أحد</span><span>اثنين</span><span>ثلاثاء</span><span>أربعاء</span><span>خميس</span><span>جمعة</span><span>سبت</span></div>
       <div class="cal-cells" id="calCells" role="grid" aria-label="أيام الشهر"></div>
     </div>
@@ -571,17 +595,113 @@ cal = head('Calendar', 'تقويم النادي', 'الفصل من 10 ديسمب
       <ul class="ev-list" id="evList" aria-live="polite"><li class="empty">تُحمَّل الفعاليات…</li></ul>
     </div>
   </div>
+  </div>
+
+  <div id="calProgram" data-view-pane="program" hidden>
+    <div class="pg-head">
+      <div><span class="pg-kick"><i class="live-dot"></i>كل جلسات البرنامج: اللي أخذناها واللي جاية</span>
+        <h2>تقويم البرنامج <span class="grad-text" id="pgMonthTitle"></span></h2><p class="pg-hj" id="pgHijri"></p></div>
+      <div class="pg-nav"><button class="icon-btn" type="button" id="pgPrev" aria-label="الشهر السابق">{CHEV_R}</button><button class="btn btn-ghost btn-sm" type="button" id="pgToday">اليوم</button><button class="icon-btn" type="button" id="pgNext" aria-label="الشهر التالي">{CHEV_L}</button></div>
+    </div>
+    <div class="pg-months" id="pgMonths" role="tablist" aria-label="أشهر البرنامج"></div>
+    <div class="pg-legend"><span><i class="lg ex"></i>أسبوع الاختبارات</span><span><i class="lg pj"></i>المشاريع</span><span><i class="lg hol"></i>إجازة</span><span><i class="lg td"></i>اليوم</span><span><i class="lg dn"></i>تم أخذها</span></div>
+    <div class="pg-grid">
+      <div class="panel pg-cal">
+        <div class="pg-days" aria-hidden="true"><span>الأحد</span><span>الاثنين</span><span>الثلاثاء</span><span>الأربعاء</span><span>الخميس</span><span class="we">الجمعة</span><span class="we">السبت</span></div>
+        <div class="pg-cells" id="pgCells"></div>
+        <ul class="pg-list" id="pgList"></ul>
+      </div>
+      <aside class="panel pg-side" id="pgSide" aria-live="polite"></aside>
+    </div>
+    <p class="credit">المصدر: بيانات <a class="olink" href="/projects#smart-screen">الشاشة التدريبية الذكية</a>. المواعيد قابلة للتغيير حسب الأكاديمية.</p>
+  </div>
 </div></section>'''
-write('calendar.html', page('/calendar', 'التقويم | نادي الذكاء الاصطناعي', 'فعاليات نادي الذكاء الاصطناعي بالتاريخ الميلادي والهجري، مع إضافة لتقويمك.', cal, js=('common-data.js','calendar.js'), body_attrs='data-page="calendar"', quote=False))
+write('calendar.html', page('/calendar', 'التقويم | نادي الذكاء الاصطناعي', 'تقويم نادي الذكاء الاصطناعي وتقويم جلسات برنامج الذكاء الاصطناعي، بالميلادي والهجري.', cal, js=('common-data.js', 'calendar.js', 'progcal.js'), body_attrs='data-page="calendar"', quote=False))
 
 projects = head('Visions · الرؤى', 'مشاريع <span class="ltr">Visions</span>', 'مشاريع حقيقية من قسم Visions، من الفكرة لين نموذج يشتغل. جرّبها بنفسك من الرابط.') + f'''
 <section class="block" style="padding-top:10px"><div class="wrap">
   <div class="projs">{''.join(proj_card(i, p) for i, p in enumerate(PROJ))}</div>
   <div class="next-proj panel reveal"><span class="np-plus" aria-hidden="true">+</span><div><h2>مشروعك ممكن يكون الجاي</h2>
-    <p>عندك فكرة؟ قسم Visions يستقبلها ويقيّمها، وقسم AI Forge يساعدك تحوّلها لمشروع يشتغل وينعرض هنا.</p></div>
+    <p>عندك فكرة؟ قسم Visions يستقبلها ويقيّمها، وقسم Projects يساعدك تحوّلها لمشروع يشتغل وينعرض هنا.</p></div>
     <div class="cta"><a class="btn btn-teal" href="/stations/ai-forge-visions#visions">شارك فكرتك</a><a class="btn btn-ghost" href="/join">انضم للنادي</a></div></div>
 </div></section>'''
 write('projects.html', page('/projects', 'مشاريع Visions | نادي الذكاء الاصطناعي', 'مشاريع قسم Visions في نادي الذكاء الاصطناعي: الشاشة التدريبية الذكية، والتحضير الذكي، ومأمن للإخلاء، ورؤية السلامة.', projects, body_attrs='data-page="projects"', quote=False))
+
+# ---------------------------------------------------------------- events (from data/events.json)
+EVD = json.loads((SITE / 'data' / 'events.json').read_text(encoding='utf-8'))
+AR_DAYS = ['الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد']
+AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر']
+TYPE_K = {'دورة': '#22b0ad', 'تدشين': '#f26b3a', 'ملتقى': '#e7b85c', 'ورشة': '#f26b3a', 'مشاريع': '#e7b85c', 'معرض': '#e2559b', 'لقاء': '#5aa0f0'}
+PH = {p['id']: p for p in EVD['phases']}
+import datetime as _dt
+def ar_date(s):
+    if not s: return 'يُعلن الموعد'
+    d = _dt.date.fromisoformat(s)
+    return f'{AR_DAYS[d.weekday()]} {d.day} {AR_MONTHS[d.month - 1]} {d.year}'
+EI = lambda d: f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{d}</svg>'
+IC_CAL = EI('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>')
+IC_PIN = EI('<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>')
+IC_CLK = EI('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')
+IC_MIC = EI('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>')
+IC_TYPE = EI('<path d="M4 6h16M4 12h16M4 18h10"/>')
+
+def ev_cover(ev, big=False):
+    k = TYPE_K.get(ev.get('type'), '#22b0ad')
+    if ev.get('img'):
+        wh = f' width="{ev["imgW"]}" height="{ev["imgH"]}"' if ev.get('imgW') else ''
+        return f'<div class="ev-cover has-img" style="--k:{k}"><img src="{e(ev["img"])}" alt="صورة {e(ev["title"])}"{wh}{"" if big else " loading=\"lazy\""}></div>'
+    return (f'<div class="ev-cover gen" style="--k:{k}" aria-hidden="true"><span class="gc-type">{e(ev.get("type", ""))}</span>'
+            + (f'<span class="gc-title">{e(ev["en"])}</span>' if ev.get('en') and not big else '') + f'{ROBOT}</div>')
+
+def ev_card(ev):
+    k = TYPE_K.get(ev.get('type'), '#22b0ad')
+    tags = ''.join(f'<span class="tg">{e(t)}</span>' for t in ev.get('tags', [])[:3])
+    return (f'<a class="evc panel reveal" href="/events/{e(ev["slug"])}" style="--k:{k}" data-date="{e(ev["date"])}" data-end="{e(ev.get("end", ""))}">'
+            f'{ev_cover(ev)}<span class="evs" data-status></span>'
+            f'<div class="evc-b"><div class="evc-meta"><span>{IC_CAL}{e(ar_date(ev["date"]))}</span>{f"<span>{IC_PIN}{e(ev["mode"])}</span>" if ev.get("mode") else ""}</div>'
+            f'<h3>{e(ev["title"])}</h3><p>{e(ev["desc"])}</p><div class="tgs">{tags}</div></div></a>')
+
+evs_sorted = sorted(EVD['events'], key=lambda x: (x['date'] == '', x['date'] or PH.get(x.get('phase'), {}).get('start', '')))
+events_page = head('Events', 'الفعاليات', 'دورات وورش ولقاءات النادي، بتفاصيلها: الموعد والمكان والمقدّم ووش بتستفيد.') + f'''
+<section class="block" style="padding-top:10px"><div class="wrap">
+  <div class="ev-filter" role="group" aria-label="تصفية الفعاليات"><button class="chip" type="button" data-f="all" aria-pressed="true">الكل</button><button class="chip" type="button" data-f="up" aria-pressed="false">القادمة</button><button class="chip" type="button" data-f="past" aria-pressed="false">السابقة</button></div>
+  <div class="evg" id="evGrid">{''.join(ev_card(x) for x in evs_sorted)}</div>
+  <p class="empty" id="evEmpty" hidden>ما فيه فعاليات هنا حاليًا.</p>
+  <p class="credit" style="text-align:center;margin-top:26px">تبي تشوفها على شكل شهر؟ <a class="olink" href="/calendar">افتح التقويم ←</a></p>
+</div></section>'''
+write('events/index.html', page('/events', 'الفعاليات | نادي الذكاء الاصطناعي', 'دورات وورش ولقاءات نادي الذكاء الاصطناعي بتفاصيلها.', events_page,
+      js=('common-data.js', 'events.js'), body_attrs='data-page="events"', quote=False))
+
+for ev in EVD['events']:
+    k = TYPE_K.get(ev.get('type'), '#22b0ad')
+    ph = PH.get(ev.get('phase'), {})
+    tiles = [(IC_CAL, 'التاريخ', ar_date(ev['date']), f'<small class="hj" data-hj="{e(ev["date"])}"></small>' if ev['date'] else ''),
+             (IC_CLK, 'الوقت', ev.get('time') or 'يُعلن', ''),
+             (IC_MIC, 'المقدّم', ev.get('speaker') or 'يُعلن', ''),
+             (IC_PIN, 'المكان', ev.get('place') or 'يُعلن', ''),
+             (IC_TYPE, 'النوع', ' · '.join(x for x in [ev.get('type'), ev.get('mode')] if x), '')]
+    tiles_html = ''.join(f'<div class="tile"><span class="ti">{i}</span><small>{l}</small><b{" class=\"ltr\"" if v.isascii() else ""}>{e(v)}</b>{x}</div>' for i, l, v, x in tiles)
+    tags = ''.join(f'<span class="tg">{e(t)}</span>' for t in ev.get('tags', []))
+    paras = ''.join(f'<p>{e(t)}</p>' for t in ev.get('details', [])) or f'<p>{e(ev["desc"])}</p>'
+    ics = f'{ev["title"]}|{ev["date"]}|{ev.get("end", "")}'
+    body = f'''<section class="evd" style="--k:{k}" data-date="{e(ev["date"])}" data-end="{e(ev.get("end", ""))}"><div class="wrap evd-w">
+  <nav class="crumbs reveal" aria-label="مسار الصفحة"><a href="/">الرئيسية</a><span>›</span><a href="/events">الفعاليات</a><span>›</span><span aria-current="page">{e(ev["title"])}</span></nav>
+  <div class="evd-pv reveal">{ev_cover(ev, big=True)}<span class="evs" data-status></span></div>
+  <div class="evd-h reveal"><div class="tgs top"><span class="tg k">{e(ev.get("type", ""))}</span>{f'<span class="tg">{e(ph["title"])}</span>' if ph else ''}</div>
+    <h1>{e(ev["title"])}</h1>{f'<p class="evd-en ltr">{e(ev["en"])}</p>' if ev.get("en") else ''}<p class="evd-lead">{e(ev["desc"])}</p><div class="tgs">{tags}</div></div>
+  <div class="tiles reveal">{tiles_html}</div>
+  <div class="panel evd-box reveal"><h2>{EI('<path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h6M8 11h6"/>')}تفاصيل الفعالية</h2>{paras}
+    {f'<p class="note-k">{e(ev["note"])}</p>' if ev.get("note") else ''}</div>
+  <div class="panel evd-state reveal" data-state>
+    <div class="st-up"><b>باقي على الفعالية</b><span class="cd" data-countdown></span><button class="btn btn-k" type="button" data-ics="{e(ics)}">+ أضف لتقويمك</button></div>
+    <div class="st-today"><b>الفعالية اليوم</b><span>لا تفوّتها!</span></div>
+    <div class="st-past"><b>هذه الفعالية انتهت</b><span>تابع الفعاليات الجاية في <a class="olink" href="/events">الفعاليات</a>.</span></div>
+    <div class="st-tbd"><b>الموعد يُعلن قريبًا</b><span>تابع قنوات النادي.</span></div>
+  </div>
+  <a class="btn btn-ghost back reveal" href="/events">{ARROW}كل الفعاليات</a>
+</div></section>'''
+    write(f'events/{ev["slug"]}.html', page(f'/events/{ev["slug"]}', f'{ev["title"]} | فعاليات نادي الذكاء الاصطناعي', ev['desc'], body,
+          js=('common-data.js', 'events.js'), body_attrs='data-page="event"', quote=False))
 
 # ---------------------------------------------------------------- library
 lib = head('Library', 'المكتبة', 'منصات تعلّم موثوقة، وبرومبتات جاهزة تنسخها وتعدّلها على احتياجك.') + '''
