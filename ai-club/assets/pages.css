@@ -407,3 +407,4 @@
 .ev-img:hover{transform:translateY(-2px)}
 .ev-img img{display:block;width:100%;height:auto}
 .cell em{unicode-bidi:plaintext}
+[hidden]{display:none!important}
