@@ -21,6 +21,7 @@ C.evItem = (e, opts = {}) => `<li class="ev${e.past ? ' past' : ''}">
   <div class="d ${e.d ? '' : 'tbd'}">${e.d ? `<b>${e.d.getDate()}</b><small>${C.MONTHS[e.d.getMonth()]}</small>` : '<b>يُعلن<br>الموعد</b>'}</div>
   <div class="ev-b"><div class="tags"><span class="tag">${C.esc(e.type)}</span>${e.ph ? `<span class="tag">${C.esc(e.ph.title)}</span>` : ''}${e.past ? '<span class="tag">انتهت</span>' : ''}</div>
   <h3>${C.esc(e.title)}</h3><p>${e.d ? `${C.fmt(e.d)} · <span class="hj">${C.hijri(e.d)}</span><br>` : ''}${C.esc(e.desc)}</p>
+  ${e.img ? `<a class="ev-img" href="${C.esc(e.img)}" target="_blank" rel="noopener" aria-label="افتح صورة ${C.esc(e.title)}"><img src="${C.esc(e.img)}" alt="صورة ${C.esc(e.title)}" loading="lazy"${e.imgW ? ` width="${+e.imgW}" height="${+e.imgH}"` : ''}></a>` : ''}
   ${opts.ics && e.d && !e.past ? `<button class="ics" type="button" data-ics="${C.esc(e.title)}|${e.date}|${e.end || ''}">+ أضف لتقويمك</button>` : ''}</div></li>`;
 /* .ics download for one all-day event */
 document.addEventListener('click', ev => {
