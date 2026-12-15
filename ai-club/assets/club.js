@@ -36,7 +36,7 @@ $$('.links a, .mnav a').forEach(a => {
   const p = (a.getAttribute('href') || '').replace(/\/$/, '') || '/';
   if (p === here || (p !== '/' && here.startsWith(p + '/'))) a.setAttribute('aria-current', 'page');
 });
-$$('.more').forEach(m => {
+$$('.nav .more').forEach(m => {
   const b = $('button', m);
   b.addEventListener('click', e => { e.stopPropagation(); m.classList.toggle('open'); b.setAttribute('aria-expanded', m.classList.contains('open')); });
 });

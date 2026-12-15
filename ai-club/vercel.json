@@ -24,12 +24,5 @@
         }
       ]
     }
-  ],
-  "redirects": [
-    {
-      "source": "/stations",
-      "destination": "/#departments",
-      "permanent": false
-    }
   ]
 }

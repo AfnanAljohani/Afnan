@@ -122,3 +122,8 @@ new IntersectionObserver(([en]) => { const was = running; running = en.isInterse
 document.addEventListener('visibilitychange', () => { const was = running; running = !document.hidden; if (running && !was) requestAnimationFrame(frame); });
 requestAnimationFrame(frame);
 })();
+/* old one-page anchors (#ideas, #events…) now live on their own pages */
+(() => {
+  const map = {'#ideas': '/ideas', '#about': '/about', '#departments': '/stations', '#events': '/calendar', '#heroes': '/heroes', '#library': '/library', '#top': null};
+  if (map[location.hash]) location.replace(map[location.hash]);
+})();
