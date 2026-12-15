@@ -29,7 +29,7 @@ ICON = lambda d, w=2: f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColo
 ARROW = ICON('<path d="M19 12H5M11 18l-6-6 6-6"/>')
 
 NAV_LINKS = [('/', 'الرئيسية'), ('/about', 'عن النادي'), ('/stations', 'الأقسام'), ('/events', 'الفعاليات'), ('/calendar', 'التقويم'), ('/projects', 'المشاريع')]
-MORE = [('/library', 'المكتبة'), ('/heroes', 'أبطال النادي')]
+MORE = [('/ask', 'اسأل النادي'), ('/library', 'المكتبة'), ('/heroes', 'أبطال النادي')]
 DEPTS = [  # slug, number, English, Arabic, color
   ('ai-lab', '01', 'AI Lab', 'التدريب والتطوير', '#f26b3a'),
   ('ai-forge-visions', '02', 'Projects & Visions', 'المشاريع والرؤى', '#e7b85c'),
