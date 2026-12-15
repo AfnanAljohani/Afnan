@@ -24,5 +24,12 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/ideas",
+      "destination": "/projects",
+      "permanent": false
+    }
   ]
 }

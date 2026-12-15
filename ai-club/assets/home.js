@@ -124,6 +124,6 @@ requestAnimationFrame(frame);
 })();
 /* old one-page anchors (#ideas, #events…) now live on their own pages */
 (() => {
-  const map = {'#ideas': '/ideas', '#about': '/about', '#departments': '/stations', '#events': '/calendar', '#heroes': '/heroes', '#library': '/library', '#top': null};
+  const map = {'#ideas': '/projects', '#projects': '/projects', '#about': '/about', '#departments': '/stations', '#events': '/calendar', '#heroes': '/heroes', '#library': '/library', '#top': null};
   if (map[location.hash]) location.replace(map[location.hash]);
 })();

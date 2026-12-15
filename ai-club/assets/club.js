@@ -89,7 +89,7 @@ if (!reduced) {
 /* ===== the club robot: answers from the site's own content (no external AI) ===== */
 const norm = s => String(s).toLowerCase().replace(/[ً-ْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[؟?!.,،]/g, ' ');
 const DEPTS = [
-  {k:['ai lab','لاب','تدريب','التطوير','ورش','ورشه','دورات'], t:'AI Lab · التدريب والتطوير', u:'/stations/ai-lab', d:'ورش تطبيقية بدل المحاضرات، وAI Byte كل أسبوع، ودورات لكل المستويات.'},
+  {k:['ai lab','لاب','تدريب','التطوير','ورش','ورشه','دورات'], t:'AI Lab · التدريب والتطوير', u:'/stations/ai-lab', d:'ورش تطبيقية بدل المحاضرات، وجلسة AI Byte كل أسبوع، ودورات لكل المستويات.'},
   {k:['forge','مشاريع','مشروع','نموذج'], t:'AI Forge · المشاريع', u:'/stations/ai-forge-visions#forge', d:'يحوّل الأفكار لمشاريع ونماذج أولية بفرق متعددة المهارات.'},
   {k:['visions','رويه','الرؤي','رؤى'], t:'Visions · الرؤى', u:'/stations/ai-forge-visions#visions', d:'يستقبل أفكار المتدربين ويقيّمها ويرافق صاحبها لين النموذج الأولي.'},
   {k:['creative','studio','تصميم','استوديو','ستوديو'], t:'Creative Studio · التصميم والفعاليات', u:'/stations/creative-studio', d:'فعاليات النادي وتصاميمه ومحتواه المرئي.'},
@@ -106,11 +106,21 @@ function nextEvents(data, n = 2){
   return (data.events || []).filter(e => e.date).map(e => { const [y,m,d] = e.date.split('-').map(Number); return {...e, d: new Date(y, m-1, d)}; })
     .filter(e => e.d >= t).sort((a,b) => a.d - b.d).slice(0, n);
 }
+let PROJECTS = null;
+function loadProjects(){
+  if (!PROJECTS) PROJECTS = fetch('/data/projects.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : {}).then(d => d.projects || []).catch(() => []);
+  return PROJECTS;
+}
 const has = (q, words) => words.some(w => q.includes(norm(w)));
 async function answer(raw){
   const q = norm(raw);
   if (has(q, ['السلام','هلا','مرحبا','اهلا','هاي','صباح','مساء'])) return 'هلا والله! أنا روبوت النادي.\nاسألني عن الأقسام، أو الفعالية الجاية، أو كيف تنضم.';
   if (has(q, ['شكرا','مشكور','يعطيك','تسلم'])) return 'العفو! إذا عندك سؤال ثاني أنا هنا.';
+  if (has(q, ['مشاريع النادي','مشاريعكم','وش المشاريع','مشاريع حقيقيه','الشاشه','التحضير','تحضير','منصه الحضور'])) {
+    const pj = await loadProjects();
+    if (!pj.length) return 'مشاريع النادي تلقاها في <a href="/projects">صفحة المشاريع</a>.';
+    return 'من مشاريع النادي:\n' + pj.map(p => `• <b>${esc(p.title)}</b>: ${esc(p.summary)}`).join('\n') + '\n<a href="/projects">شوف المشاريع ←</a>';
+  }
   const dep = DEPTS.find(d => has(q, d.k));
   if (dep && !has(q, ['اقسام','الاقسام','كل الاقسام'])) return `<b>${dep.t}</b>\n${dep.d}\n<a href="${dep.u}">افتح صفحة القسم ←</a>`;
   if (has(q, ['قسم','اقسام','الاقسام','فريق'])) return 'عندنا خمس أقسام:\n' + DEPTS.filter(d => d.t !== 'Visions · الرؤى').map(d => `• <a href="${d.u}">${d.t.replace('AI Forge · المشاريع','AI Forge & Visions · المشاريع والرؤى')}</a>`).join('\n') + '\nوممثل المتدربين (Trainee Voice) يوصل ملاحظاتكم لإدارة النادي.';
@@ -120,7 +130,7 @@ async function answer(raw){
     return 'الفعاليات الجاية:\n' + ev.map(e => `• <b>${esc(e.title)}</b> · ${DAYS[e.d.getDay()]} ${e.d.getDate()} ${MONTHS[e.d.getMonth()]}`).join('\n') + '\n<a href="/calendar">شوف التقويم كامل ←</a>';
   }
   if (has(q, ['انضم','اسجل','تسجيل','سجل','اشترك','عضويه','عضو'])) return `النادي مفتوح لكل متدربي أكاديمية الطاقة والمياه.\nسجّل من النموذج، واختر القسم اللي يناسبك.\n<a href="${JOIN_URL}" target="_blank" rel="noopener">نموذج التسجيل ←</a>`;
-  if (has(q, ['فكره','فكرتي','ابتكار','اقتراح'])) return 'عندك فكرة؟ قسم Visions يستقبلها ويقيّمها ويرافقك لين النموذج الأولي.\n<a href="/ideas">معرض الأفكار ←</a>';
+  if (has(q, ['فكره','فكرتي','ابتكار','اقتراح'])) return 'عندك فكرة؟ قسم Visions يستقبلها ويقيّمها ويرافقك لين النموذج الأولي.\n<a href="/stations/ai-forge-visions#visions">قسم Visions ←</a>';
   if (has(q, ['رئيس','قائد','قاده','مشرف','مستشار','نائب','مين يدير'])) return 'قيادة النادي:\n• رئيسة النادي: أفنان الجهني\n• نائبة الرئيسة: سارة الشمراني\n• مستشار النادي: فهد اليامي\n• المشرف: د. مو مدواني\nوكل قسم له قائد، تلقاه في <a href="/stations">صفحة الأقسام</a>.';
   if (has(q, ['برومبت','مكتبه','مصادر','منصات','اتعلم','كورس'])) return 'في <a href="/library">المكتبة</a> تلقى منصات تعلّم موثوقة وبرومبتات جاهزة لكل قسم.';
   if (has(q, ['وش النادي','عن النادي','هدف','اهداف','رساله','ليش'])) return 'نادي تطبيقي ينقل التعلّم من القاعة إلى المشروع والأثر، ويديره المتدربون تحت مظلة قسم الابتكار والإبداع.\n<a href="/about">اعرف أكثر ←</a>';

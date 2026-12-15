@@ -28,7 +28,7 @@ CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 
 ICON = lambda d, w=2: f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{d}</svg>'
 ARROW = ICON('<path d="M19 12H5M11 18l-6-6 6-6"/>')
 
-NAV_LINKS = [('/', 'الرئيسية'), ('/about', 'عن النادي'), ('/stations', 'الأقسام'), ('/calendar', 'التقويم'), ('/ideas', 'معرض الأفكار'), ('/ask', 'اسأل النادي')]
+NAV_LINKS = [('/', 'الرئيسية'), ('/about', 'عن النادي'), ('/stations', 'الأقسام'), ('/calendar', 'التقويم'), ('/projects', 'المشاريع'), ('/ask', 'اسأل النادي')]
 MORE = [('/library', 'المكتبة'), ('/heroes', 'أبطال النادي')]
 DEPTS = [  # slug, number, English, Arabic, color
   ('ai-lab', '01', 'AI Lab', 'التدريب والتطوير', '#f26b3a'),
@@ -67,7 +67,7 @@ def footer(quote=True):
       <div><a href="/" class="brand">{ROBOT}<span><b>نادي الذكاء الاصطناعي</b><small>AI CLUB</small></span></a>
         <p style="color:var(--mute);font-size:15px;margin-top:12px;max-width:320px">نادٍ تطبيقي في أكاديمية الطاقة والمياه، يديره المتدربون تحت مظلة قسم الابتكار والإبداع.</p></div>
       <div><h4>الأقسام</h4><ul>{depts}</ul></div>
-      <div><h4>النادي</h4><ul><li><a href="/about">عن النادي</a></li><li><a href="/calendar">التقويم</a></li><li><a href="/ideas">معرض الأفكار</a></li><li><a href="/library">المكتبة</a></li></ul></div>
+      <div><h4>النادي</h4><ul><li><a href="/about">عن النادي</a></li><li><a href="/calendar">التقويم</a></li><li><a href="/projects">مشاريع النادي</a></li><li><a href="/library">المكتبة</a></li></ul></div>
       <div><h4>تواصل</h4><ul><li><a href="/ask">اسأل الروبوت</a></li><li><a href="/join">انضم للنادي</a></li><li><a href="/portal">دخول قادة النادي</a></li></ul></div>
     </div>
     <div class="foot-line">
@@ -131,7 +131,7 @@ GATES = [
   ('/about', 'عن النادي', 'الفكرة والأهداف والقيم، وكيف يشتغل النادي.', '#22b0ad', 'about'),
   ('/stations', 'الأقسام', 'خمس محطات، كل وحدة لها فريقها ولونها.', '#e7b85c', 'stations'),
   ('/calendar', 'التقويم', 'الدورة والتدشين والورش، بالهجري والميلادي.', '#5aa0f0', 'calendar'),
-  ('/ideas', 'معرض الأفكار', 'أفكار المتدربين من الفكرة لين النموذج.', '#e2559b', 'ideas'),
+  ('/projects', 'مشاريع النادي', 'مشاريع حقيقية شغّالة من أعضاء النادي.', '#e2559b', 'projects'),
   ('/ask', 'اسأل النادي', 'روبوت النادي يجاوبك على طول.', '#3fbf7f', 'ask'),
   ('/library', 'المكتبة', 'منصات تعلّم وبرومبتات جاهزة لكل قسم.', '#f26b3a', 'library'),
 ]
@@ -139,7 +139,7 @@ GLYPH = {
   'about': '<circle cx="40" cy="40" r="22"/><path d="M40 30v2M40 38v14"/>',
   'stations': '<path d="M8 40h64"/><circle cx="14" cy="40" r="6"/><circle cx="29" cy="40" r="6"/><circle cx="44" cy="40" r="6"/><circle cx="59" cy="40" r="6"/><circle cx="72" cy="40" r="4"/>',
   'calendar': '<rect x="16" y="20" width="48" height="44" rx="8"/><path d="M16 34h48M30 14v12M50 14v12"/><circle cx="32" cy="46" r="3"/><circle cx="48" cy="52" r="3"/>',
-  'ideas': '<path d="M40 14a18 18 0 0 0-10 33v7h20v-7a18 18 0 0 0-10-33z"/><path d="M32 62h16M35 68h10"/>',
+  'projects': '<path d="M40 14a18 18 0 0 0-10 33v7h20v-7a18 18 0 0 0-10-33z"/><path d="M32 62h16M35 68h10"/>',
   'ask': '<path d="M14 22h52v30H36l-12 10V52H14z"/><circle cx="30" cy="37" r="3"/><circle cx="40" cy="37" r="3"/><circle cx="50" cy="37" r="3"/>',
   'library': '<path d="M18 16h14v48H18zM34 16h14v48H34zM52 18l12 3-10 44-12-3z"/>',
 }
@@ -352,8 +352,8 @@ ST = {
    offers=[('ورش تطبيقية','كل ورشة فيها تطبيق عملي على مشكلة حقيقية، مو بس شرح.',None),('AI Byte كل أسبوع','عضو من النادي يشرح لزملائه مفهومًا تعلّمه، بشكل قصير ومباشر.',None),('دورات لكل المستويات','دورات بسيطة ومتقدّمة تناسب الجميع، ومستودع موارد مرتّب ترجع له.',('/library','المكتبة'))],
    subs=[dict(id='team', en=None, k='#f26b3a', ic='lab', lead='دعاء برناوي', ini='د', role='قائدة القسم', does=['ترسم خطة الورش والمختبرات للفصل','تختار مقدّمي AI Byte كل أسبوع','تتابع جودة كل ورشة'],
      team=[('ترتيب مستودع الموارد والدورات','مساعدة'),('تنسيق الفرق ومتابعة تقدّمها','مساعدة'),('تجهيز الأجهزة ومساعدة الحضور في الورش','مساعدة')], collab=[])]),
- 'ai-forge-visions': dict(ic='proj', dept='forge visions', tag='هنا الأفكار تصير مشاريع', lead='قسمين يشتغلون مع بعض: Visions يستقبل أفكار المتدربين ويقيّمها، وAI Forge يحوّلها لمشاريع ونماذج أولية بفرق متعددة المهارات.',
-   offers=[('شارك فكرتك','عندك فكرة؟ قسم Visions يستقبلها ويقيّمها ويرافقك لين النموذج الأولي.',('/ideas','معرض الأفكار')),('فرق مشاريع','فرق صغيرة متعددة المهارات، كل فريق له مراحل واضحة ومتابعة مستمرة.',None),('من النموذج للمعرض','نجهّز المشاريع للعرض في المعرض الختامي والمسابقات.',None)],
+ 'ai-forge-visions': dict(ic='proj', dept='forge visions', tag='هنا الأفكار تصير مشاريع', lead='قسمين يشتغلون مع بعض: Visions يستقبل أفكار المتدربين ويقيّمها، وقسم AI Forge يحوّلها لمشاريع ونماذج أولية بفرق متعددة المهارات.',
+   offers=[('شارك فكرتك','عندك فكرة؟ قسم Visions يستقبلها ويقيّمها ويرافقك لين النموذج الأولي.',('/projects','مشاريع النادي')),('فرق مشاريع','فرق صغيرة متعددة المهارات، كل فريق له مراحل واضحة ومتابعة مستمرة.',None),('من النموذج للمعرض','نجهّز المشاريع للعرض في المعرض الختامي والمسابقات.',None)],
    subs=[dict(id='forge', en='AI Forge', ar='المشاريع', k='#e7b85c', ic='proj', lead='سلطان بالحارث', ini='س', role='رئيس المشاريع', does=['يكوّن فرق المشاريع الجماعية','يوزّع المراحل ويتابع كل فريق','يجهّز المشاريع للمعرض والمسابقات'],
      team=[('متابعة الفرق والمشاريع','مساعد'),('تنظيم المشاريع','مساعدة')], collab=[('مساعدة الفرق في الحلول التقنية','متعاون · قسم ونادي الابتكار'),('مراجعة تصميم المشاريع ودعم البيانات','متعاون · قسم ونادي الابتكار')]),
          dict(id='visions', en='Visions', ar='الرؤى', k='#22b0ad', ic='vis', lead='أبرار عسيري', ini='أ', role='قائدة قسم الرؤى', does=['تستقبل أفكار المتدربين الفردية وتقيّمها','ترافق صاحب الفكرة لين النموذج الأولي'],
@@ -388,7 +388,7 @@ stations = head('Club stations', 'أقسام النادي', 'خمس محطات �
   <div class="panel pad tv reveal" style="--k:#9d8cf2"><span class="ic">{svgi("voice")}</span><div><span class="kicker ltr">Trainee Voice</span><h3>ممثل المتدربين</h3>
     <p>يوصل احتياجات المتدربين وملاحظاتهم لإدارة النادي، ويتابع الرد عليها. القائد: <b>عبدالرحمن الثقفي</b>.</p></div></div>
 </div></section>'''
-write('stations/index.html', page('/stations', 'أقسام النادي | نادي الذكاء الاصطناعي', 'قيادة النادي ومحطاته الخمس: AI Lab وAI Forge & Visions وCreative Studio وAI Speaker وAI Connect.', stations, body_attrs='data-page="stations"', quote=False))
+write('stations/index.html', page('/stations', 'أقسام النادي | نادي الذكاء الاصطناعي', 'قيادة النادي ومحطاته الخمس: AI Lab وقسم AI Forge & Visions وCreative Studio وAI Speaker وAI Connect.', stations, body_attrs='data-page="stations"', quote=False))
 
 # ---------------------------------------------------------------- department pages
 def sub_block(sub):
@@ -460,20 +460,74 @@ cal = head('Calendar', 'تقويم النادي', 'الفصل من 10 ديسمب
 </div></section>'''
 write('calendar.html', page('/calendar', 'التقويم | نادي الذكاء الاصطناعي', 'فعاليات نادي الذكاء الاصطناعي بالتاريخ الميلادي والهجري، مع إضافة لتقويمك.', cal, js=('common-data.js','calendar.js'), body_attrs='data-page="calendar"', quote=False))
 
-# ---------------------------------------------------------------- ideas
-ideas = head('Ideas & innovation', 'معرض الأفكار', 'أفكار ومشاريع مبتكرة من أعضاء النادي ومتدربي الأكاديمية، من الفكرة إلى النموذج الأولي إلى المشروع، في كل القطاعات.') + '''
+# ---------------------------------------------------------------- projects (from data/projects.json)
+import json
+PREVIEW = {
+ 'screen': '''<svg class="pv" viewBox="0 0 480 300" aria-hidden="true">
+  <rect x="6" y="6" width="468" height="288" rx="18" class="pv-frame"/>
+  <circle cx="30" cy="28" r="4" class="pv-live"/><text x="42" y="32" class="pv-mono pv-dim" font-size="10">LIVE</text>
+  <text x="452" y="33" text-anchor="end" class="pv-mono pv-ink" font-size="15">09:25</text>
+  <rect x="236" y="48" width="222" height="182" rx="14" class="pv-card pv-hl"/>
+  <circle cx="298" cy="139" r="44" class="pv-track"/><circle cx="298" cy="139" r="44" class="pv-arc" pathLength="100" stroke-dasharray="62 100" transform="rotate(-90 298 139)"/>
+  <text x="298" y="145" text-anchor="middle" class="pv-mono pv-ink" font-size="19">24:56</text>
+  <text x="446" y="112" text-anchor="end" class="pv-ink" font-size="19" font-weight="800">المحاضرة</text>
+  <text x="446" y="138" text-anchor="end" class="pv-ink" font-size="19" font-weight="800">الثانية</text>
+  <text x="446" y="160" text-anchor="end" class="pv-mono pv-dim" font-size="10">09:00 – 09:50</text>
+  <rect x="356" y="178" width="90" height="20" rx="10" class="pv-pill"/><text x="401" y="192" text-anchor="middle" class="pv-ink" font-size="10">بعدها: البريك</text>
+  <rect x="22" y="48" width="202" height="54" rx="12" class="pv-card"/>
+  <text x="212" y="72" text-anchor="end" class="pv-ink" font-size="13" font-weight="800">البريك الثاني</text><text x="212" y="90" text-anchor="end" class="pv-mono pv-or" font-size="10">09:50</text>
+  <rect x="34" y="64" width="22" height="22" rx="6" class="pv-or-bg"/>
+  <rect x="22" y="112" width="202" height="54" rx="12" class="pv-card"/>
+  <rect x="104" y="128" width="108" height="8" rx="4" class="pv-ln"/><rect x="134" y="144" width="78" height="6" rx="3" class="pv-ln2"/>
+  <rect x="22" y="176" width="202" height="54" rx="12" class="pv-card"/>
+  <rect x="92" y="192" width="120" height="8" rx="4" class="pv-ln"/><rect x="142" y="208" width="70" height="6" rx="3" class="pv-ln2"/>
+  <g class="pv-tl"><rect x="22" y="246" width="50" height="22" rx="6"/><rect x="77" y="246" width="50" height="22" rx="6"/><rect x="132" y="246" width="30" height="22" rx="6" class="pv-or-bg"/>
+  <rect x="167" y="246" width="50" height="22" rx="6" class="pv-now"/><rect x="222" y="246" width="50" height="22" rx="6"/><rect x="277" y="246" width="30" height="22" rx="6"/>
+  <rect x="312" y="246" width="50" height="22" rx="6"/><rect x="367" y="246" width="91" height="22" rx="6"/></g>
+  <path d="M196 240v34" class="pv-mark"/></svg>''',
+ 'attendance': '''<svg class="pv" viewBox="0 0 480 300" aria-hidden="true">
+  <rect x="6" y="6" width="468" height="288" rx="18" class="pv-frame"/>
+  <circle cx="150" cy="148" r="112" class="pv-geo1"/><circle cx="150" cy="148" r="74" class="pv-geo2"/>
+  <circle cx="150" cy="148" r="36" class="pv-geo3"/>
+  <path d="M150 120c-13 0-23 10-23 23 0 17 23 37 23 37s23-20 23-37c0-13-10-23-23-23z" class="pv-pin"/><circle cx="150" cy="143" r="8" class="pv-pin-dot"/>
+  <g class="pv-dots"><circle cx="92" cy="114" r="5"/><circle cx="204" cy="100" r="5"/><circle cx="210" cy="186" r="5"/><circle cx="96" cy="192" r="5"/><circle cx="128" cy="218" r="5"/><circle cx="186" cy="222" r="5"/></g>
+  <text x="150" y="282" text-anchor="middle" class="pv-dim" font-size="11">داخل الحرم الأكاديمي فقط</text>
+  <rect x="300" y="22" width="156" height="256" rx="24" class="pv-phone"/>
+  <rect x="352" y="32" width="52" height="6" rx="3" class="pv-ln2"/>
+  <text x="442" y="66" text-anchor="end" class="pv-ink" font-size="14" font-weight="800">سجّل حضورك الآن</text>
+  <text x="442" y="82" text-anchor="end" class="pv-mono pv-dim" font-size="9">RIYADH LIVE · 08:11</text>
+  <rect x="314" y="94" width="128" height="30" rx="15" class="pv-btn"/><text x="378" y="113" text-anchor="middle" class="pv-btn-t" font-size="11" font-weight="800">سجّل حضورك</text>
+  <g font-size="10"><rect x="314" y="136" width="128" height="26" rx="8" class="pv-card"/><circle cx="328" cy="149" r="6" class="pv-ok"/><text x="430" y="153" text-anchor="end" class="pv-ink">المحاضرة الأولى</text>
+  <rect x="314" y="168" width="128" height="26" rx="8" class="pv-card"/><circle cx="328" cy="181" r="6" class="pv-ok"/><text x="430" y="185" text-anchor="end" class="pv-ink">المحاضرة الثانية</text>
+  <rect x="314" y="200" width="128" height="26" rx="8" class="pv-card pv-hl"/><circle cx="328" cy="213" r="6" class="pv-now-c"/><text x="430" y="217" text-anchor="end" class="pv-ink">المحاضرة الثالثة</text>
+  <rect x="314" y="232" width="128" height="26" rx="8" class="pv-card"/><circle cx="328" cy="245" r="6" class="pv-wait"/><text x="430" y="249" text-anchor="end" class="pv-dim">المحاضرة الرابعة</text></g>
+  <path d="M325 149l2 2 4-4M325 181l2 2 4-4" class="pv-tick"/></svg>''',
+}
+PROJ = json.loads((SITE / 'data' / 'projects.json').read_text(encoding='utf-8'))['projects']
+TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+EXT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>'
+
+def proj_card(i, p):
+    pv = PREVIEW.get(p.get('preview'), f'<div class="pv pv-robot">{ROBOT}</div>')
+    feats = ''.join(f'<li>{TICK}<span>{e(f)}</span></li>' for f in p['features'])
+    flip = ' flip' if i % 2 else ''
+    num = f'{i + 1:02d}'
+    return (f'<article class="proj reveal{flip}" id="{e(p["id"])}" style="--k:{e(p["color"])}">'
+            f'<a class="proj-pv" href="{e(p["url"])}" target="_blank" rel="noopener" aria-label="افتح {e(p["title"])} في نافذة جديدة">{pv}</a>'
+            f'<div class="proj-tx"><div class="proj-top"><span class="num">{num}</span><span class="stage"><i></i>{e(p["stage"])}</span></div>'
+            f'<h2>{e(p["title"])}</h2><span class="proj-en ltr">{e(p["en"])}</span>'
+            f'<p class="proj-sum">{e(p["summary"])}</p><ul class="feats">{feats}</ul>'
+            f'<div class="proj-foot"><a class="btn btn-k" href="{e(p["url"])}" target="_blank" rel="noopener">افتح المشروع {EXT}</a>'
+            f'<span class="by">تصميم وتطوير: <b>{e(p["by"])}</b></span></div></div></article>')
+
+projects = head('Club projects', 'مشاريع النادي', 'مشاريع حقيقية شغّالة، من تصميم وتطوير أعضاء النادي. جرّبها بنفسك من الرابط.') + f'''
 <section class="block" style="padding-top:10px"><div class="wrap">
-  <div class="tools reveal">
-    <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="sr">ابحث في الأفكار</span><input id="ideaSearch" type="search" placeholder="ابحث في الأفكار…"></label>
-    <div class="frow" role="group" aria-label="القطاع" id="fSector"></div>
-    <div class="frow" role="group" aria-label="المرحلة" id="fStage"></div>
-  </div>
-  <p class="note" id="ideasNote" hidden></p>
-  <div class="grid g3" id="ideaGrid" aria-live="polite"></div>
-  <div class="band panel reveal" style="--k:var(--teal)"><div><h2>عندك فكرة؟ شاركها معنا</h2><p>قسم Visions يستقبل الأفكار ويقيّمها ويرافق صاحبها لين النموذج الأولي. ما تُنشر أي فكرة إلا بعد موافقة قادة النادي.</p></div>
-    <a class="btn btn-k" href="/ask?q=عندي%20فكرة">شارك فكرتك</a></div>
+  <div class="projs">{''.join(proj_card(i, p) for i, p in enumerate(PROJ))}</div>
+  <div class="next-proj panel reveal"><span class="np-plus" aria-hidden="true">+</span><div><h2>مشروعك ممكن يكون الجاي</h2>
+    <p>عندك فكرة؟ قسم Visions يستقبلها ويقيّمها، وقسم AI Forge يساعدك تحوّلها لمشروع يشتغل وينعرض هنا.</p></div>
+    <div class="cta"><a class="btn btn-teal" href="/stations/ai-forge-visions#visions">شارك فكرتك</a><a class="btn btn-ghost" href="/join">انضم للنادي</a></div></div>
 </div></section>'''
-write('ideas.html', page('/ideas', 'معرض الأفكار | نادي الذكاء الاصطناعي', 'أفكار ومشاريع متدربي أكاديمية الطاقة والمياه، من الفكرة إلى النموذج الأولي.', ideas, js=('common-data.js','ideas.js'), body_attrs='data-page="ideas"', quote=False))
+write('projects.html', page('/projects', 'مشاريع النادي | نادي الذكاء الاصطناعي', 'مشاريع حقيقية من نادي الذكاء الاصطناعي: الشاشة التدريبية الذكية ومنصة التحضير الذكي.', projects, body_attrs='data-page="projects"', quote=False))
 
 # ---------------------------------------------------------------- library
 lib = head('Library', 'المكتبة', 'منصات تعلّم موثوقة، وبرومبتات جاهزة تنسخها وتعدّلها على احتياجك.') + '''
