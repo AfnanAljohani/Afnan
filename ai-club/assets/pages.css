@@ -388,3 +388,16 @@
 .pv-box{fill:none;stroke-width:2}.pv-box-ok{stroke:#3fbf7f}.pv-box-bad{stroke:#f26b3a}.pv-box-k{stroke:#e7b85c;stroke-dasharray:6 4}
 .pv-bad{fill:#f26b3a}.pv-k{fill:#e7b85c}.pv-tag-t{fill:#071321;font-weight:700}.pv-tag-w{fill:#fff;font-weight:700}
 .pv-kt{fill:#e7b85c}.pv-okt{fill:#3fbf7f}
+
+/* Visions projects inside the department page */
+.vprojs{margin-top:20px;padding:20px;border-radius:var(--r);border:1px dashed color-mix(in srgb,var(--k) 45%,transparent);background:color-mix(in srgb,var(--k) 4%,transparent)}
+.vp-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.vp-head h4{font-size:19px}
+.vp-head .olink,.vp-tx .olink{color:var(--k);font-weight:800;font-size:14.5px}
+.vp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:760px){.vp-grid{grid-template-columns:1fr}}
+.vproj{padding:14px;display:flex;flex-direction:column;gap:12px;--grad:linear-gradient(90deg,var(--k),transparent)}
+.vp-pv{display:block;border-radius:14px;transition:transform .3s var(--ease)}.vp-pv:hover{transform:translateY(-3px)}
+.vp-pv .pv{filter:none}
+.vp-tx .proj-top{margin-bottom:6px}.vp-tx .num{background:var(--k);color:#071321}
+.vp-tx h4{font-size:20px}.vp-tx p{color:var(--ink2);font-size:14.5px;margin:8px 0 10px}

@@ -91,7 +91,7 @@ const norm = s => String(s).toLowerCase().replace(/[ً-ْـ]/g, '').replace(/[أ
 const DEPTS = [
   {k:['ai lab','لاب','تدريب','التطوير','ورش','ورشه','دورات'], t:'AI Lab · التدريب والتطوير', u:'/stations/ai-lab', d:'ورش تطبيقية بدل المحاضرات، وجلسة AI Byte كل أسبوع، ودورات لكل المستويات.'},
   {k:['forge','مشاريع','مشروع','نموذج'], t:'AI Forge · المشاريع', u:'/stations/ai-forge-visions#forge', d:'يحوّل الأفكار لمشاريع ونماذج أولية بفرق متعددة المهارات.'},
-  {k:['visions','رويه','الرؤي','رؤى'], t:'Visions · الرؤى', u:'/stations/ai-forge-visions#visions', d:'يستقبل أفكار المتدربين ويقيّمها ويرافق صاحبها لين النموذج الأولي.'},
+  {k:['visions','رويه','الرؤي','رؤى'], t:'Visions · الرؤى', u:'/stations/ai-forge-visions#visions', d:'يستقبل أفكار المتدربين ويقيّمها ويرافق صاحبها لين النموذج الأولي.\nومن مشاريعه: الشاشة التدريبية الذكية، والتحضير الذكي، ومأمن، ورؤية السلامة. <a href="/projects">المشاريع ←</a>'},
   {k:['creative','studio','تصميم','استوديو','ستوديو'], t:'Creative Studio · التصميم والفعاليات', u:'/stations/creative-studio', d:'فعاليات النادي وتصاميمه ومحتواه المرئي.'},
   {k:['speaker','خطابه','القاء','عرض','تقديم'], t:'AI Speaker · الخطابة والإلقاء', u:'/stations/ai-speaker', d:'جلسة إلقاء كل أسبوع، ونجهّزك تعرض فكرتك بثقة.'},
   {k:['connect','علاقات','تسويق','شراكات','خبراء'], t:'AI Connect · العلاقات العامة', u:'/stations/ai-connect', d:'الخبراء والشراكات وإعلانات النادي.'},
@@ -119,7 +119,7 @@ async function answer(raw){
   if (has(q, ['مشاريع النادي','مشاريعكم','وش المشاريع','مشاريع حقيقيه','الشاشه','التحضير','تحضير','منصه الحضور'])) {
     const pj = await loadProjects();
     if (!pj.length) return 'مشاريع النادي تلقاها في <a href="/projects">صفحة المشاريع</a>.';
-    return 'من مشاريع النادي:\n' + pj.map(p => `• <b>${esc(p.title)}</b>: ${esc(p.summary)}`).join('\n') + '\n<a href="/projects">شوف المشاريع ←</a>';
+    return 'من مشاريع قسم Visions:\n' + pj.map(p => `• <b>${esc(p.title)}</b>: ${esc(p.summary)}`).join('\n') + '\n<a href="/projects">شوف المشاريع ←</a>';
   }
   const dep = DEPTS.find(d => has(q, d.k));
   if (dep && !has(q, ['اقسام','الاقسام','كل الاقسام'])) return `<b>${dep.t}</b>\n${dep.d}\n<a href="${dep.u}">افتح صفحة القسم ←</a>`;
