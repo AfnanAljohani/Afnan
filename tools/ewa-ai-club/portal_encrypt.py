@@ -33,7 +33,10 @@ ITER = 250_000
 SITE = pathlib.Path(__file__).resolve().parent.parent.parent / 'ai-club' / 'portal'
 DEPTS = ['lab', 'projects', 'visions', 'studio', 'speaker', 'connect']
 # view-only leadership roles: every department, but only the approved plans (other candidates' plans stay with the admin)
-ROLES = {'vp': ('نائبة الرئيسة', 'سارة الشمراني'), 'advisor': ('مستشار النادي', 'فهد اليامي')}
+ROLES = {'vp': ('نائبة الرئيسة', 'سارة الشمراني'), 'advisor': ('مستشار النادي', 'فهد اليامي'), 'ammar': ('يتابع كل الأقسام', 'م. عمار الجهني')}
+# departments shown as one: their data is merged, and each leader's own password opens the merged department
+MERGED = {'pv': (('projects', 'المشاريع'), ('visions', 'الرؤى'))}
+PV_META = {'dept': 'pv', 'name': 'Projects · Visions', 'ar': 'المشاريع والرؤى', 'color': '#e7b85c'}
 b64 = lambda b: base64.b64encode(b).decode()
 
 
@@ -62,6 +65,44 @@ def seal_file(src, fid, key, out):
     return len(data)
 
 
+def seal_dept(data, logins, pw):
+    """Each login (department password) gets its own sealed copy of the same department data."""
+    for name in logins:
+        (SITE / 'data' / f'{name}.json').write_text(json.dumps(seal(data, pw[name])), encoding='utf-8')
+    print('sealed', data['dept'], '(' + ', '.join(logins) + ')', len(data.get('tasks', [])), 'tasks,', len(data.get('plans', [])), 'plans')
+
+
+def merge_depts(key, parts):
+    """Visions + Projects as one department: tasks, weekly plan (items labelled by part), plans, files, news."""
+    first = parts[0][0]
+    m = dict(PV_META) if key == 'pv' else {'dept': key}
+    m['leader'] = ' · '.join(p.get('leader', '') for p, _ in parts if p.get('leader'))
+    m['updated'] = max(p.get('updated', '') for p, _ in parts)
+    for f in ('tasks', 'files', 'plans', 'docs', 'news'):
+        m[f] = [x for p, _ in parts for x in p.get(f, [])]
+    m['shared'] = first['shared']
+    if first.get('plans_link'):
+        m['plans_link'] = first['plans_link']
+    W = [p.get('weekly') for p, _ in parts]
+    if all(W):
+        periods = []
+        for pi, per in enumerate(W[0]['periods']):
+            weeks = []
+            for wi, wk in enumerate(per['weeks']):
+                items = []
+                for (p, label), w in zip(parts, W):
+                    try:
+                        items += [f'{label}: {it}' for it in w['periods'][pi]['weeks'][wi]['items']]
+                    except (IndexError, KeyError):
+                        pass
+                weeks.append(wk | {'items': items})
+            periods.append(per | {'weeks': weeks})
+        m['weekly'] = W[0] | {'periods': periods}
+    else:
+        m['weekly'] = next((w for w in W if w), None)
+    return m
+
+
 def main(private):
     private = pathlib.Path(private)
     pw = json.loads((private / 'passwords.json').read_text(encoding='utf-8'))
@@ -85,7 +126,7 @@ def main(private):
     npath = private / 'news.json'
     news = json.loads(npath.read_text(encoding='utf-8')) if npath.exists() else []
     shared_box = {'key': b64(skey), 'files': shared, 'meetings': meetings, 'news': news}
-    every = []
+    every, built = [], {}
     for d in DEPTS:
         data = json.loads((private / 'depts' / f'{d}.json').read_text(encoding='utf-8'))
         ckey, akey = key_for(private, d), key_for(private, f'{d}-approved')   # candidates vs approved plan
@@ -101,9 +142,17 @@ def main(private):
             docs.append({k: v for k, v in f.items() if k != 'src'} | {'size': size, 'name': f['src'], 'key': b64(akey)})
         data['docs'] = docs
         data['shared'] = shared_box
-        every.append(data)
-        (SITE / 'data' / f'{d}.json').write_text(json.dumps(seal(data, pw[d])), encoding='utf-8')
-        print('sealed', d, len(data.get('tasks', [])), 'tasks,', len(plans), 'plans')
+        built[d] = data
+    owner = {src: key for key, parts in MERGED.items() for src, _ in parts}
+    done = set()
+    for d in DEPTS:   # keep the department order; a merged department takes the place of its first part
+        key = owner.get(d)
+        if key is None:
+            every.append(built[d]); seal_dept(built[d], [d], pw)
+        elif key not in done:
+            done.add(key)
+            m = merge_depts(key, [(built[src], label) for src, label in MERGED[key]])
+            every.append(m); seal_dept(m, [src for src, _ in MERGED[key]], pw)
     club = json.loads((private / 'club.json').read_text(encoding='utf-8')) if (private / 'club.json').exists() else None
     if club:
         club['shared'] = shared_box

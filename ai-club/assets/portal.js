@@ -13,7 +13,12 @@ const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')
 const fmt = s => { const d = C.D(s); return `${d.getDate()} ${C.MONTHS[d.getMonth()]}`; };
 const ini = n => esc(String(n || '').trim().charAt(0) || '•');
 
+const LOGINS = {pv: ['projects', 'visions']};   // one department, each leader keeps their own password
 async function unlock(dept, pw){
+  if (LOGINS[dept]) {
+    for (const name of LOGINS[dept]) { try { return await unlock(name, pw); } catch (x) { if (x.message !== 'pw') throw x; } }
+    throw new Error('pw');
+  }
   const r = await fetch(`/portal/data/${dept}.json`, {cache: 'no-cache'});
   if (!r.ok) throw new Error('net');
   const box = await r.json();
@@ -88,7 +93,7 @@ function render(){
   document.querySelector('.pt').style.setProperty('--k', d ? d.color : '#9d8cf2');
   const roleTitle = ROLE === 'admin' ? 'رئيسة النادي' : (ME.role_title || '');
   $('#ptDeptName').textContent = isAdmin ? roleTitle + (ROLE === 'admin' ? ' · كل الصلاحيات' : ' · عرض فقط') : `${d.name} · ${d.ar}`;
-  $('#ptLeader').innerHTML = d ? `<span class="av">${ini(d.leader)}</span><div><b>${esc(d.leader || '')}</b><small>قائد القسم</small></div>` : `<span class="av">★</span><div><b>${esc(ROLE === 'admin' ? 'إدارة النادي' : (ME.person || roleTitle))}</b><small>${esc(roleTitle)}</small></div>`;
+  $('#ptLeader').innerHTML = d ? `<span class="av">${ini(d.leader)}</span><div><b>${esc(d.leader || '')}</b><small>${(d.leader || '').includes('·') ? 'قادة القسم' : 'قائد القسم'}</small></div>` : `<span class="av">★</span><div><b>${esc(ROLE === 'admin' ? 'إدارة النادي' : (ME.person || roleTitle))}</b><small>${esc(roleTitle)}</small></div>`;
   const nn = newsList().length; $('#ptNewsN').hidden = !nn; $('#ptNewsN').textContent = nn;
   const ts = allTasks();
   $('#ptTitle').innerHTML = d ? `<span class="ltr">${esc(d.name)}</span> · ${esc(d.ar)}` : 'نظرة عامة على الأقسام';
@@ -197,7 +202,7 @@ function files(){
     if (d.plans_link) h += `<article class="fr sel"><span class="fr-ic">PDF</span><div class="fr-b"><b>${esc(d.plans_link.title)}</b><span class="fr-who">${esc(d.plans_link.person)} <em class="ok">الخطة المعتمدة ✓</em></span><small>${fdate(d.plans_link.date)} · ${esc(d.plans_link.note)}</small></div><div class="fr-act"><a class="btn btn-ghost btn-sm" href="${esc(d.plans_link.url)}" target="_blank" rel="noopener">عرض</a></div></article>`;
     h += sel.map(f => fileRow(f, f.key || d.docs_key, `<span class="fr-who">${esc(f.person)} · ${esc(f.role)} <em class="ok">الخطة المعتمدة ✓</em></span>`)).join('');
     if (rest.length) h += `<h4 class="fcat">خطط المرشحين الآخرين</h4>` + rest.map(f => fileRow(f, f.key || d.docs_key, `<span class="fr-who">${esc(f.person)} · ${esc(f.role)}</span>`)).join('');
-    if (ROLE === 'vp' || ROLE === 'advisor') h += '<p class="muted">خطط المرشحين الآخرين تظهر لرئيسة النادي وقائد القسم فقط.</p>';
+    if (isAdmin && ROLE !== 'admin') h += '<p class="muted">خطط المرشحين الآخرين تظهر لرئيسة النادي وقائد القسم فقط.</p>';
     out.push(`<section class="fsec"><h3>خطط مرشحي القسم <span>والخطة اللي ترشّحت</span></h3>${h || '<p class="muted">ما وصلت خطط مرشحين لهالقسم للحين.</p>'}</section>`);
     const links = (d.files || []).filter(f => /^https:\/\//.test(f.url || ''));
     if (links.length) out.push(`<section class="fsec"><h3>روابط القسم</h3>${links.map(f => `<article class="fr"><span class="fr-ic">LINK</span><div class="fr-b"><b>${esc(f.title)}</b><small>${esc(f.note || '')}</small></div><div class="fr-act"><a class="btn btn-ghost btn-sm" href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">افتح ↗</a></div></article>`).join('')}</section>`);
@@ -246,15 +251,19 @@ function profile(){
     return `<li class="tl-i ${esc(t.state)} ${st}"><span class="tl-dot"></span><div class="tl-b"><time>${esc(pdate(t.date, t.end, t.label))}</time><b>${esc(t.title)}</b>${t.note ? `<small>${esc(t.note)}</small>` : ''}</div><em class="tl-s ${esc(t.state)}">${PST[t.state] || ''}</em></li>`; }).join('');
   const link = (title, url, by) => `<article class="fr"><span class="fr-ic">LINK</span><div class="fr-b"><b>${esc(title)}</b>${by ? `<small>إعداد ${esc(by)}</small>` : ''}</div>${/^https:\/\//.test(url || '') ? `<div class="fr-act"><a class="btn btn-ghost btn-sm" href="${esc(url)}" target="_blank" rel="noopener noreferrer">افتح ↗</a></div>` : ''}</article>`;
   const kcol = k => (DEPTS.find(x => x.dept === k) || {}).color || '#9d8cf2';
+  const person = x => `<div class="cp-p"><span class="av">${ini(x.name.replace(/^(د|م)\.\s*/, ''))}</span><div><b>${esc(x.name)}</b><span class="cp-role">${esc(x.role)}${x.org ? ` <em class="ltr">${esc(x.org)}</em>` : ''}</span>${(x.tasks || []).length ? `<ul class="cp-ul">${x.tasks.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}</div></div>`;
   return `<div class="cp">
     <p class="cp-src">${esc(p.source)}</p>
     <div class="cp-stats">${p.stats.map(([n, l]) => `<div class="panel"><b>${esc(n)}</b><span>${esc(l)}</span></div>`).join('')}</div>
     <section class="panel cp-sec"><h3>سجل النادي والتواريخ</h3><ol class="tl">${tl}</ol></section>
-    <div class="cp-two">
-      <section class="panel cp-sec"><h3>قيادة النادي</h3><ul class="cp-lead">${p.leadership.map(([r, n]) => `<li><span class="av">${ini(n)}</span><div><b>${esc(n)}</b><small>${esc(r)}</small></div></li>`).join('')}</ul></section>
-      <section class="panel cp-sec"><h3>أبرز الإنجازات</h3><ul class="cp-ul">${p.achievements.map(a => `<li>${esc(a)}</li>`).join('')}</ul></section>
-    </div>
-    <section class="cp-sec"><h3>رؤساء الأقسام وخططهم</h3><div class="cp-heads">${p.heads.map(h => `<article class="panel cp-h" style="--k:${esc(kcol(h.k))}"><small class="ltr">${esc(h.en)}</small><h4>${esc(h.name)}</h4><p class="cp-who"><b>${esc(h.head)}</b><span>${h.assist.startsWith('بالتعاون') ? '' : 'المساعدون: '}${esc(h.assist)}</span></p><ul class="cp-ul">${h.plan.map(x => `<li>${esc(x)}</li>`).join('')}</ul></article>`).join('')}</div></section>
+    <section class="cp-sec"><h3>مين يسوي وش؟ <span class="cp-sub">${esc(p.people_source || '')}</span></h3>
+      <div class="cp-groups">${(p.people || []).map(g => `<section class="panel cp-g"><h4>${esc(g.group)}</h4>${g.people.map(person).join('')}</section>`).join('')}</div></section>
+    <section class="panel cp-sec"><h3>أبرز الإنجازات</h3><ul class="cp-ul">${p.achievements.map(a => `<li>${esc(a)}</li>`).join('')}</ul></section>
+    <section class="cp-sec"><h3>الأقسام: القادة والمساعدين ومهامهم</h3><div class="cp-heads">${p.heads.map(h => `<article class="panel cp-h" style="--k:${esc(kcol(h.k))}"><small class="ltr">${esc(h.en)}</small><h4>${esc(h.name)}</h4>
+      ${(h.leads || []).map(person).join('')}
+      ${(h.assist || []).length ? `<h5>${h.assist.length > 1 ? 'المساعدين' : 'المساعد'}</h5><ul class="cp-as">${h.assist.map(a => `<li><b>${esc(a.name)}</b><span>${esc(a.task)}</span></li>`).join('')}</ul>` : ''}
+      ${(h.collab || []).length ? `<h5>متعاونون · قسم ونادي الابتكار</h5><ul class="cp-as">${h.collab.map(a => `<li><b>${esc(a.name)}</b><span>${esc(a.task)}</span></li>`).join('')}</ul>` : ''}
+      ${(h.plan || []).length ? `<details class="cp-plan"><summary>من خطة القسم</summary><ul class="cp-ul">${h.plan.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}</article>`).join('')}</div></section>
     <div class="cp-two">
       <section class="panel cp-sec"><h3>مشاريع تحت مظلة النادي</h3>${p.projects.map(x => link(x.title, x.url, x.by)).join('')}${p.projects_note ? `<p class="muted">${esc(p.projects_note)}</p>` : ''}</section>
       <section class="panel cp-sec"><h3>الروابط</h3>${p.links.map(x => link(x.title, x.url)).join('')}</section>
