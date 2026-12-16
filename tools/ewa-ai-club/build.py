@@ -78,7 +78,7 @@ def footer(quote=True):
   </div>
 </footer>'''
 
-def page(path, title, desc, body, *, css=(), js=(), modules=(), body_attrs='', with_nav=True, with_footer=True, quote=True):
+def page(path, title, desc, body, *, css=(), js=(), modules=(), body_attrs='', with_nav=True, with_footer=True, quote=True, noindex=False):
     url = 'https://ewa-ai.vercel.app' + ('' if path == '/' else path)
     links = ''.join(f'<link rel="stylesheet" href="/assets/{c}">' for c in ('club.css', 'pages.css') + tuple(css))
     scripts = ''.join(f'<script defer src="/assets/{j}"></script>' for j in ('club.js',) + tuple(js))
@@ -93,7 +93,7 @@ def page(path, title, desc, body, *, css=(), js=(), modules=(), body_attrs='', w
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
-<meta name="theme-color" content="#07111d">
+<meta name="theme-color" content="#07111d">{"<meta name=\"robots\" content=\"noindex, nofollow\">" if noindex else ""}
 <meta http-equiv="Content-Security-Policy" content="{CSP}">
 <meta property="og:type" content="website"><meta property="og:locale" content="ar_SA">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">
@@ -718,10 +718,48 @@ heroes = head('Club heroes', 'أبطال النادي', 'نحتفي كل أسب�
 write('heroes.html', page('/heroes', 'أبطال النادي | نادي الذكاء الاصطناعي', 'أبطال نادي الذكاء الاصطناعي كل أسبوعين.', heroes, js=('common-data.js','heroes.js'), body_attrs='data-page="heroes"', quote=False))
 
 # ---------------------------------------------------------------- portal (placeholder) + 404
-portal = f'''<section class="center-page"><div class="cp-in reveal"><div class="cp-bot">{ROBOT}</div><span class="kicker">Leaders portal</span>
-  <h1>دخول قادة النادي</h1><p>بوابة خاصة لقادة الأقسام ومساعديهم: لوحة مهام لكل فريق، وملفات القسم، وتقويم المهام. <b>قريبًا.</b></p>
-  <div class="cta" style="justify-content:center"><a class="btn btn-teal" href="/">الرئيسية</a><a class="btn btn-ghost" href="/stations">الأقسام</a></div></div></section>'''
-write('portal.html', page('/portal', 'دخول قادة النادي | نادي الذكاء الاصطناعي', 'بوابة قادة النادي، قريبًا.', portal, body_attrs='data-page="portal"', quote=False, with_footer=False))
+PORTAL_DEPTS = [('lab', 'AI Lab', 'التدريب والتطوير', '#f26b3a'), ('projects', 'Projects', 'المشاريع', '#e7b85c'), ('visions', 'Visions', 'الرؤى', '#22b0ad'), ('studio', 'Creative Studio', 'التصميم والفعاليات', '#e2559b'), ('speaker', 'AI Speaker', 'الخطابة والإلقاء', '#5aa0f0'), ('connect', 'AI Connect', 'العلاقات العامة', '#3fbf7f')]
+pd_opts = ''.join(f'<label class="pl-opt" style="--k:{c}"><input type="radio" name="dept" value="{k}"{" checked" if i == 0 else ""}><span><b class="ltr">{e(n)}</b><small>{e(a)}</small></span></label>' for i, (k, n, a, c) in enumerate(PORTAL_DEPTS))
+pd_opts += '<label class="pl-opt admin" style="--k:#9d8cf2"><input type="radio" name="dept" value="admin"><span><b>إدارة النادي</b><small>كل الأقسام</small></span></label>'
+P_ICON = lambda d: f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{d}</svg>'
+portal = f'''<section class="pt" id="portal">
+  <div class="pt-login wrap" id="ptLogin">
+    <form class="pl-card panel" id="ptForm" autocomplete="off" novalidate>
+      <div class="pl-bot">{ROBOT}</div>
+      <span class="kicker">Leaders portal</span>
+      <h1>دخول قادة النادي</h1>
+      <p class="pl-lead">بوابة خاصة لقادة الأقسام ومساعديهم. اختر قسمك واكتب كلمة السر.</p>
+      <fieldset class="pl-depts"><legend>القسم</legend>{pd_opts}</fieldset>
+      <label class="pl-pw"><span>كلمة السر</span><span class="pl-in"><input id="ptPw" type="password" required autocomplete="current-password" dir="ltr" spellcheck="false">
+        <button type="button" class="pl-eye" id="ptEye" aria-label="إظهار كلمة السر">{P_ICON('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>')}</button></span></label>
+      <p class="pl-err" id="ptErr" role="alert" aria-live="assertive"></p>
+      <button class="btn btn-teal pl-go" type="submit" id="ptGo">دخول</button>
+      <p class="pl-note">{P_ICON('<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>')}بيانات كل قسم مشفّرة بكلمة سره، وتبقى مفتوحة لين تسكّر التبويب أو تضغط «خروج».</p>
+    </form>
+  </div>
+
+  <div class="pt-app" id="ptApp" hidden>
+    <aside class="pt-side">
+      <div class="ps-brand">{ROBOT}<div><b>بوابة القادة</b><small id="ptDeptName"></small></div></div>
+      <nav class="ps-nav" aria-label="أقسام البوابة">
+        <button type="button" data-tab="board" aria-current="page">{P_ICON('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>')}<span>لوحة المهام</span></button>
+        <button type="button" data-tab="months">{P_ICON('<path d="M4 6h16M4 12h16M4 18h10"/>')}<span>مهام الأشهر</span></button>
+        <button type="button" data-tab="cal">{P_ICON('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>')}<span>تقويم المهام</span></button>
+        <button type="button" data-tab="files">{P_ICON('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>')}<span>ملفات القسم</span></button>
+      </nav>
+      <div class="ps-foot"><div class="ps-lead" id="ptLeader"></div>
+        <button type="button" class="btn btn-ghost btn-sm" id="ptOut">{P_ICON('<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/>')}خروج</button></div>
+    </aside>
+    <main class="pt-main">
+      <div class="pt-depts" id="ptDepts" role="tablist" aria-label="الأقسام" hidden></div>
+      <header class="pt-top"><div><h2 id="ptTitle"></h2><p id="ptSub"></p></div>
+        <label class="pt-search">{P_ICON('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>')}<span class="sr">ابحث في المهام</span><input id="ptQ" type="search" placeholder="ابحث في المهام…"></label></header>
+      <div id="ptView" aria-live="polite"></div>
+    </main>
+  </div>
+</section>'''
+write('portal/index.html', page('/portal', 'دخول قادة النادي | نادي الذكاء الاصطناعي', 'بوابة خاصة لقادة أقسام النادي.', portal,
+      css=('portal.css',), js=('common-data.js', 'portal.js'), body_attrs='data-page="portal" data-no-bot', quote=False, with_footer=False, noindex=True))
 nf = f'''<section class="center-page"><div class="cp-in"><div class="cp-bot">{ROBOT}</div><span class="kicker">404</span>
   <h1>الروبوت ما لقى الصفحة</h1><p>يمكن الرابط تغيّر أو انشال. جرّب الرئيسية، أو اسأل الروبوت.</p>
   <div class="cta" style="justify-content:center"><a class="btn btn-teal" href="/">الرئيسية</a><a class="btn btn-ghost" href="/ask">اسأل النادي</a></div></div></section>'''
