@@ -721,7 +721,8 @@ write('heroes.html', page('/heroes', 'أبطال النادي | نادي الذ�
 # ---------------------------------------------------------------- portal (placeholder) + 404
 PORTAL_DEPTS = [('lab', 'AI Lab', 'التدريب والتطوير', '#f26b3a'), ('projects', 'Projects', 'المشاريع', '#e7b85c'), ('visions', 'Visions', 'الرؤى', '#22b0ad'), ('studio', 'Creative Studio', 'التصميم والفعاليات', '#e2559b'), ('speaker', 'AI Speaker', 'الخطابة والإلقاء', '#5aa0f0'), ('connect', 'AI Connect', 'العلاقات العامة', '#3fbf7f')]
 pd_opts = ''.join(f'<label class="pl-opt" style="--k:{c}"><input type="radio" name="dept" value="{k}"{" checked" if i == 0 else ""}><span><b class="ltr">{e(n)}</b><small>{e(a)}</small></span></label>' for i, (k, n, a, c) in enumerate(PORTAL_DEPTS))
-pd_opts += '<label class="pl-opt admin" style="--k:#9d8cf2"><input type="radio" name="dept" value="admin"><span><b>إدارة النادي</b><small>كل الأقسام</small></span></label>'
+pd_lead = ''.join(f'<label class="pl-opt pl-role" style="--k:#9d8cf2"><input type="radio" name="dept" value="{k}"><span><b>{t}</b><small>{n}</small></span></label>' for k, t, n in
+                  [('admin', 'رئيسة النادي', 'كل الصلاحيات'), ('vp', 'نائبة الرئيسة', 'عرض كل الأقسام'), ('advisor', 'مستشار النادي', 'عرض كل الأقسام')])
 P_ICON = lambda d: f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{d}</svg>'
 portal = f'''<section class="pt" id="portal">
   <div class="pt-login wrap" id="ptLogin">
@@ -731,6 +732,7 @@ portal = f'''<section class="pt" id="portal">
       <h1>دخول قادة النادي</h1>
       <p class="pl-lead">بوابة خاصة لقادة الأقسام ومساعديهم. اختر قسمك واكتب كلمة السر.</p>
       <fieldset class="pl-depts"><legend>القسم</legend>{pd_opts}</fieldset>
+      <fieldset class="pl-depts pl-leads"><legend>قيادة النادي</legend>{pd_lead}</fieldset>
       <label class="pl-pw"><span>كلمة السر</span><span class="pl-in"><input id="ptPw" type="password" required autocomplete="current-password" dir="ltr" spellcheck="false">
         <button type="button" class="pl-eye" id="ptEye" aria-label="إظهار كلمة السر">{P_ICON('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>')}</button></span></label>
       <p class="pl-err" id="ptErr" role="alert" aria-live="assertive"></p>

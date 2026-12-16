@@ -4,7 +4,7 @@ The repo is public, so the plain tasks, files and passwords NEVER go in it.
 Keep them in a private folder on your computer, with this layout:
 
     portal-private/
-      passwords.json      {"lab": "...", "projects": "...", ..., "admin": "..."}
+      passwords.json      {"lab": "...", ..., "admin": "...", "vp": "...", "advisor": "..."}
       depts/<dept>.json   the department's tasks, weekly plan, file links and candidate plans
       club.json           leadership tasks (shown to the admin only)
       files.json + files/ club files shared with every department
@@ -28,6 +28,8 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 ITER = 250_000
 SITE = pathlib.Path(__file__).resolve().parent.parent.parent / 'ai-club' / 'portal'
 DEPTS = ['lab', 'projects', 'visions', 'studio', 'speaker', 'connect']
+# view-only leadership roles: every department, but only the approved plans (other candidates' plans stay with the admin)
+ROLES = {'vp': ('نائبة الرئيسة', 'سارة الشمراني'), 'advisor': ('مستشار النادي', 'فهد اليامي')}
 b64 = lambda b: base64.b64encode(b).decode()
 
 
@@ -72,13 +74,13 @@ def main(private):
     every = []
     for d in DEPTS:
         data = json.loads((private / 'depts' / f'{d}.json').read_text(encoding='utf-8'))
-        dkey = key_for(private, d)
+        ckey, akey = key_for(private, d), key_for(private, f'{d}-approved')   # candidates vs approved plan
         plans = []
         for p in data.get('plans', []):
-            size = seal_file(private / 'plans' / d / p['src'], p['id'], dkey, out); used.add(p['id'])
-            plans.append({k: v for k, v in p.items() if k != 'src'} | {'size': size, 'name': p['src']})
+            k = akey if p.get('selected') else ckey
+            size = seal_file(private / 'plans' / d / p['src'], p['id'], k, out); used.add(p['id'])
+            plans.append({kk: v for kk, v in p.items() if kk != 'src'} | {'size': size, 'name': p['src'], 'key': b64(k)})
         data['plans'] = plans
-        data['docs_key'] = b64(dkey)
         data['shared'] = shared_box
         every.append(data)
         (SITE / 'data' / f'{d}.json').write_text(json.dumps(seal(data, pw[d])), encoding='utf-8')
@@ -87,7 +89,14 @@ def main(private):
     if club:
         club['shared'] = shared_box
         every.insert(0, club)
-    (SITE / 'data' / 'admin.json').write_text(json.dumps(seal({'admin': True, 'depts': every}, pw['admin'])), encoding='utf-8')
+    (SITE / 'data' / 'admin.json').write_text(json.dumps(seal({'admin': True, 'role': 'admin', 'depts': every}, pw['admin'])), encoding='utf-8')
+    for role, (title, person) in ROLES.items():
+        if role not in pw:
+            continue
+        limited = [x | {'plans': [p for p in x.get('plans', []) if p.get('selected')]} for x in every]
+        box = {'admin': True, 'role': role, 'role_title': title, 'person': person, 'depts': limited}
+        (SITE / 'data' / f'{role}.json').write_text(json.dumps(seal(box, pw[role])), encoding='utf-8')
+        print('sealed', role)
     for stale in out.glob('*.bin'):
         if stale.stem not in used:
             stale.unlink()

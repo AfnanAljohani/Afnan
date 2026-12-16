@@ -44,9 +44,9 @@ form.addEventListener('submit', async e => {
 });
 
 /* ---------- app ---------- */
-let DEPTS = [], cur = 0, isAdmin = false, tab = 'board', q = '', calM = null, monthSel = null, per = null, wk = null;
+let DEPTS = [], cur = 0, isAdmin = false, ROLE = 'dept', ME = null, tab = 'board', q = '', calM = null, monthSel = null, per = null, wk = null;
 function start(dept, data){
-  isAdmin = !!data.admin;
+  isAdmin = !!data.admin; ROLE = data.role || (isAdmin ? 'admin' : 'dept'); ME = data;
   DEPTS = isAdmin ? data.depts : [data];
   cur = isAdmin ? -1 : 0;
   $('#ptLogin').hidden = true; $('#ptApp').hidden = false; pwIn.value = '';
@@ -84,8 +84,9 @@ function render(){
   $$('.ps-nav [data-tab]').forEach(b => { if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   const d = cur === -1 ? null : D();
   document.querySelector('.pt').style.setProperty('--k', d ? d.color : '#9d8cf2');
-  $('#ptDeptName').textContent = isAdmin ? 'إدارة النادي' : `${d.name} · ${d.ar}`;
-  $('#ptLeader').innerHTML = d ? `<span class="av">${ini(d.leader)}</span><div><b>${esc(d.leader || '')}</b><small>قائد القسم</small></div>` : `<span class="av">★</span><div><b>إدارة النادي</b><small>كل الأقسام</small></div>`;
+  const roleTitle = ROLE === 'admin' ? 'رئيسة النادي' : (ME.role_title || '');
+  $('#ptDeptName').textContent = isAdmin ? roleTitle + (ROLE === 'admin' ? ' · كل الصلاحيات' : ' · عرض فقط') : `${d.name} · ${d.ar}`;
+  $('#ptLeader').innerHTML = d ? `<span class="av">${ini(d.leader)}</span><div><b>${esc(d.leader || '')}</b><small>قائد القسم</small></div>` : `<span class="av">★</span><div><b>${esc(ROLE === 'admin' ? 'إدارة النادي' : (ME.person || roleTitle))}</b><small>${esc(roleTitle)}</small></div>`;
   const ts = allTasks();
   $('#ptTitle').innerHTML = d ? `<span class="ltr">${esc(d.name)}</span> · ${esc(d.ar)}` : 'نظرة عامة على الأقسام';
   $('#ptSub').innerHTML = `${ts.length ? `<span class="pill-k">${pct(ts)}% مكتمل</span>` : '<span class="pill-k idle">بانتظار المهام</span>'}${d && d.updated ? `<span>آخر تحديث: ${fmt(d.updated)}</span>` : ''}`;
@@ -180,8 +181,9 @@ function files(){
     const sel = pl.filter(f => f.selected), rest = pl.filter(f => !f.selected);
     let h = '';
     if (d.plans_link) h += `<article class="fr sel"><span class="fr-ic">PDF</span><div class="fr-b"><b>${esc(d.plans_link.title)}</b><span class="fr-who">${esc(d.plans_link.person)} <em class="ok">الخطة المعتمدة ✓</em></span><small>${fdate(d.plans_link.date)} · ${esc(d.plans_link.note)}</small></div><div class="fr-act"><a class="btn btn-ghost btn-sm" href="${esc(d.plans_link.url)}" target="_blank" rel="noopener">عرض</a></div></article>`;
-    h += sel.map(f => fileRow(f, d.docs_key, `<span class="fr-who">${esc(f.person)} · ${esc(f.role)} <em class="ok">الخطة المعتمدة ✓</em></span>`)).join('');
-    if (rest.length) h += `<h4 class="fcat">خطط المرشحين الآخرين</h4>` + rest.map(f => fileRow(f, d.docs_key, `<span class="fr-who">${esc(f.person)} · ${esc(f.role)}</span>`)).join('');
+    h += sel.map(f => fileRow(f, f.key || d.docs_key, `<span class="fr-who">${esc(f.person)} · ${esc(f.role)} <em class="ok">الخطة المعتمدة ✓</em></span>`)).join('');
+    if (rest.length) h += `<h4 class="fcat">خطط المرشحين الآخرين</h4>` + rest.map(f => fileRow(f, f.key || d.docs_key, `<span class="fr-who">${esc(f.person)} · ${esc(f.role)}</span>`)).join('');
+    if (ROLE === 'vp' || ROLE === 'advisor') h += '<p class="muted">خطط المرشحين الآخرين تظهر لرئيسة النادي وقائد القسم فقط.</p>';
     out.push(`<section class="fsec"><h3>خطط مرشحي القسم <span>والخطة اللي ترشّحت</span></h3>${h || '<p class="muted">ما وصلت خطط مرشحين لهالقسم للحين.</p>'}</section>`);
     const links = (d.files || []).filter(f => /^https:\/\//.test(f.url || ''));
     if (links.length) out.push(`<section class="fsec"><h3>روابط القسم</h3>${links.map(f => `<article class="fr"><span class="fr-ic">LINK</span><div class="fr-b"><b>${esc(f.title)}</b><small>${esc(f.note || '')}</small></div><div class="fr-act"><a class="btn btn-ghost btn-sm" href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">افتح ↗</a></div></article>`).join('')}</section>`);

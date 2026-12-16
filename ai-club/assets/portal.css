@@ -164,3 +164,6 @@
 .wk-all{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 @media (max-width:1000px){.wk-all{grid-template-columns:1fr}}
 .mc b{white-space:nowrap}
+.pl-leads{display:flex;gap:8px}.pl-leads legend{width:100%}.pl-leads .pl-opt{flex:1 1 0;min-width:0}
+.pl-opt.pl-role span{border-inline-start-width:4px}
+@media (max-width:520px){.pl-leads{flex-direction:column}}
