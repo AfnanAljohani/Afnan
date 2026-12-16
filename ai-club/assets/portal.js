@@ -233,7 +233,7 @@ function newsList(){
   const d = cur === -1 ? DEPTS[0] : D(); if (!d) return [];
   const sh = (d.shared && d.shared.news) || [];
   const own = cur === -1 ? DEPTS.flatMap(x => (x.news || []).map(n => ({...n, _d: x}))) : (d.news || []).map(n => ({...n, _d: d}));
-  return [...sh, ...own].sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : (a._d ? -1 : 1));
+  return [...sh, ...own].sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : (!!b._d - !!a._d));
 }
 function news(){
   const l = newsList(); if (!l.length) return empty('ما فيه إعلانات', 'إعلانات النادي وتاسكات القسم تطلع هنا.');
