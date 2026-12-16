@@ -247,3 +247,6 @@ section.cp-sec:not(.panel){padding:0}
 .cp-prep span{color:var(--mute)}
 @media (max-width:900px){.cp-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.cp-two{grid-template-columns:1fr}}
 @media (max-width:520px){.cp-prep li{grid-template-columns:1fr;gap:2px}.tl-i{grid-template-columns:16px 1fr}.tl-s{grid-column:2;justify-self:start}}
+
+.fsec-x{border:1px solid color-mix(in srgb,#ff7a45 40%,transparent);border-radius:18px;padding:16px 18px;background:color-mix(in srgb,#ff7a45 6%,transparent)}
+.fsec-x>h3{color:#ff8a5c}

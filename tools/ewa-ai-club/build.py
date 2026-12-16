@@ -330,8 +330,8 @@ GOALS = [('تمكين المتدربين', 'رفع المهارات في تعل�
 VALUES = [('المسؤولية', 'Ownership', 'نتحمّل المسؤولية ونحوّل الالتزامات إلى أفعال.'), ('الاحترام', 'Respect', 'نسمع كل وجهات النظر ونعامل الجميع بإنصاف.'),
           ('التعاون', 'Collaboration', 'نشتغل مع بعض، نشارك المعرفة، وندعم بعضنا.'), ('النزاهة', 'Integrity', 'نتواصل بصدق ونتصرّف بشفافية.'),
           ('عقلية النمو', 'Growth Mindset', 'فضول دائم، نرحّب بالملاحظات ونتعلّم من الأخطاء.'), ('التميّز', 'Excellence', 'نسعى للجودة والاتساق والتحسين المستمر.')]
-JOURNEY = [('الفكرة', 'Visions', 'تولد الفكرة وتتقيّم', '#22b0ad'), ('المهارة', 'AI Lab', 'نتعلّم الأدوات اللي نحتاجها', '#f26b3a'),
-           ('المشروع', 'Projects', 'نبني النموذج الأولي', '#e7b85c'), ('العرض', 'AI Speaker', 'نعرض الفكرة بثقة', '#5aa0f0'),
+JOURNEY = [('الفكرة والمشروع', 'Visions · Projects', 'تولد الفكرة وتتقيّم، ونبنيها نموذج أولي', '#e7b85c'), ('المهارة', 'AI Lab', 'نتعلّم الأدوات اللي نحتاجها', '#f26b3a'),
+           ('العرض', 'AI Speaker', 'نعرض الفكرة بثقة', '#5aa0f0'),
            ('الإطلاق', 'Creative Studio', 'فعالية وتصميم يليق بها', '#e2559b'), ('الوصول', 'AI Connect', 'نوصلها للأكاديمية والقطاع', '#3fbf7f')]
 goals = ''.join(f'<div class="panel goal reveal" style="--k:{c}"><span class="num">{i+1:02d}</span><h3>{t}</h3><p>{d}</p></div>'
                 for i, ((t, d), c) in enumerate(zip(GOALS, ['#22b0ad', '#f26b3a', '#e7b85c', '#3fbf7f'])))
@@ -674,8 +674,8 @@ def ev_cover(ev, big=False):
     k = TYPE_K.get(ev.get('type'), '#22b0ad')
     if ev.get('img'):
         wh = f' width="{ev["imgW"]}" height="{ev["imgH"]}"' if ev.get('imgW') else ''
-        tall = ' tall' if ev.get('imgH', 0) > ev.get('imgW', 1) else ''
-        return f'<div class="ev-cover has-img{tall}" style="--k:{k}"><img src="{e(ev["img"])}" alt="صورة {e(ev["title"])}"{wh}{"" if big else " loading=\"lazy\""}></div>'
+        tall = ev.get('imgH', 0) > ev.get('imgW', 1)   # portrait poster: show it whole on a blurred copy of itself
+        return f'<div class="ev-cover has-img{" tall" if tall else ""}" style="--k:{k}{f";--img:url({e(ev["img"])})" if tall else ""}"><img src="{e(ev["img"])}" alt="صورة {e(ev["title"])}"{wh}{"" if big else " loading=\"lazy\""}></div>'
     return (f'<div class="ev-cover gen" style="--k:{k}" aria-hidden="true"><span class="gc-type">{e(ev.get("type", ""))}</span>'
             + (f'<span class="gc-title">{e(ev["en"])}</span>' if ev.get('en') and not big else '') + f'{ROBOT}</div>')
 

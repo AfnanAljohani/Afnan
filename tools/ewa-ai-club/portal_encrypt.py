@@ -12,6 +12,7 @@ Keep them in a private folder on your computer, with this layout:
       docs/<dept>/        the department's own files (listed as docs in depts/<dept>.json)
       meetings.json       club meetings (notes files live in files/)
       news.json           announcements for every department (each depts/<dept>.json can add its own 'news')
+      secret.json + secret/  confidential files for the club president only (not the VP, the advisor or any department)
       keys/               file keys (made on the first run; keep them with the folder)
       visions.json        {"pin": "...", "links": {project id: url}} for the locked Visions project links
 
@@ -107,7 +108,18 @@ def main(private):
     if club:
         club['shared'] = shared_box
         every.insert(0, club)
-    (SITE / 'data' / 'admin.json').write_text(json.dumps(seal({'admin': True, 'role': 'admin', 'depts': every}, pw['admin'])), encoding='utf-8')
+    # confidential files: the president's login only (never in the VP, advisor or department boxes)
+    secret = None
+    spath = private / 'secret.json'
+    if spath.exists():
+        xkey = key_for(private, 'secret')
+        sfiles = []
+        for f in json.loads(spath.read_text(encoding='utf-8')):
+            size = seal_file(private / 'secret' / f['src'], f['id'], xkey, out); used.add(f['id'])
+            sfiles.append({k: v for k, v in f.items() if k != 'src'} | {'size': size, 'name': f['src']})
+        secret = {'key': b64(xkey), 'files': sfiles}
+    admin_box = {'admin': True, 'role': 'admin', 'depts': every} | ({'secret': secret} if secret else {})
+    (SITE / 'data' / 'admin.json').write_text(json.dumps(seal(admin_box, pw['admin'])), encoding='utf-8')
     for role, (title, person) in ROLES.items():
         if role not in pw:
             continue
@@ -118,7 +130,7 @@ def main(private):
     for stale in out.glob('*.bin'):
         if stale.stem not in used:
             stale.unlink()
-    print('sealed admin ·', len(shared), 'shared files')
+    print('sealed admin ·', len(shared), 'shared files ·', len(secret['files']) if secret else 0, 'president-only files')
     # Visions project links: the public cards show the idea; opening a project needs the PIN
     vis = private / 'visions.json'
     if vis.exists():
