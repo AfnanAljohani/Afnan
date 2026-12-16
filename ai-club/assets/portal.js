@@ -94,6 +94,7 @@ function render(){
   if (cur === -1 && tab === 'board') v.innerHTML = overview();
   else if (tab === 'board') v.innerHTML = board(ts);
   else if (tab === 'weekly') v.innerHTML = weekly();
+  else if (tab === 'meet') v.innerHTML = meetings();
   else if (tab === 'months') v.innerHTML = months(ts);
   else if (tab === 'cal') v.innerHTML = cal(ts);
   else v.innerHTML = files();
@@ -177,6 +178,9 @@ function files(){
   }
   if (cur === -1) out.push('<p class="muted">اختر قسمًا من الأعلى تشوف خطط مرشحيه وملفاته.</p>');
   else if (d.dept !== 'club') {
+    const dc = (d.docs || []).filter(f => !q || [f.title, f.note, f.cat].join(' ').toLowerCase().includes(q));
+    if (dc.length) { const cats = [...new Set(dc.map(f => f.cat))];
+      out.push(`<section class="fsec"><h3>ملفات القسم</h3>${cats.map(c => `<h4 class="fcat">${esc(c)}</h4>` + dc.filter(f => f.cat === c).map(f => fileRow(f, f.key)).join('')).join('')}</section>`); }
     const pl = (d.plans || []).filter(f => !q || [f.title, f.person, f.note].join(' ').toLowerCase().includes(q));
     const sel = pl.filter(f => f.selected), rest = pl.filter(f => !f.selected);
     let h = '';
@@ -221,6 +225,20 @@ function lightbox(url, name){
   lb.addEventListener('click', e => { if (e.target === lb || e.target.closest('.lb-x')) close(); });
   addEventListener('keydown', esc_);
   document.body.appendChild(lb); lb.querySelector('.lb-x').focus();
+}
+/* club meetings (shared with every department) */
+function meetings(){
+  const d = cur === -1 ? DEPTS[0] : D(), sh = d && d.shared;
+  const ms = ((sh && sh.meetings) || []).filter(m => !q || [m.title, m.type, ...(m.attendees || []), ...(m.points || []).flat(2)].join(' ').toLowerCase().includes(q)).sort((a, b) => a.date < b.date ? 1 : -1);
+  if (!ms.length) return empty(q ? 'ما فيه اجتماعات تطابق البحث' : 'ما فيه اجتماعات للحين', 'ملخصات اجتماعات النادي وملفاتها تنضاف هنا.');
+  const byId = Object.fromEntries((sh.files || []).map(f => [f.id, f]));
+  return `<div class="mt-list">${ms.map(m => { const dd = C.D(m.date), ref = m.ref && byId[m.ref];
+    return `<article class="mt panel"><header><div class="mt-d"><b>${dd.getDate()}</b><small>${C.MONTHS[dd.getMonth()]}</small></div>
+      <div><span class="tk-tag">${esc(m.type || 'اجتماع')}</span>${m.time ? `<span class="mt-time">${esc(m.time)}</span>` : ''}<h3>${esc(m.title)}</h3><small>${C.fmt(dd)}</small></div></header>
+      ${(m.attendees || []).length ? `<div class="mt-who"><b>الحضور:</b>${m.attendees.map(a => `<span>${esc(a)}</span>`).join('')}</div>` : ''}
+      <div class="mt-pts">${(m.points || []).map(([h, items]) => `<section><h4>${esc(h)}</h4><ul>${items.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>`).join('')}</div>
+      ${(m.confirm || []).length ? `<p class="mt-chk"><b>تحتاج تأكيد:</b> ${m.confirm.map(esc).join(' · ')}</p>` : ''}
+      ${(m.files || []).length || ref ? `<div class="mt-files">${(m.files || []).map(f => fileRow(f, sh.key)).join('')}${ref ? fileRow(ref, sh.key) : ''}</div>` : ''}</article>`; }).join('')}</div>`;
 }
 /* weekly plan */
 const WEEKS = () => { const d = DEPTS.find(x => x.weekly); return d ? d.weekly.periods.flatMap((p, pi) => p.weeks.map(w => ({...w, pi}))) : []; };

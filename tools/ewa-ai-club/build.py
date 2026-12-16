@@ -750,6 +750,7 @@ portal = f'''<section class="pt" id="portal">
         <button type="button" data-tab="weekly">{P_ICON('<path d="M8 3v4M16 3v4"/><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 12h4M7 16h8"/>')}<span>الخطة الأسبوعية</span></button>
         <button type="button" data-tab="months">{P_ICON('<path d="M4 6h16M4 12h16M4 18h10"/>')}<span>مهام الأشهر</span></button>
         <button type="button" data-tab="cal">{P_ICON('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>')}<span>تقويم المهام</span></button>
+        <button type="button" data-tab="meet">{P_ICON('<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20a6 6 0 0 1 12 0M14 20a4.5 4.5 0 0 1 7-3.7"/>')}<span>اجتماعات النادي</span></button>
         <button type="button" data-tab="files">{P_ICON('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>')}<span>ملفات النادي</span></button>
       </nav>
       <div class="ps-foot"><div class="ps-lead" id="ptLeader"></div>

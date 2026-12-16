@@ -9,6 +9,8 @@ Keep them in a private folder on your computer, with this layout:
       club.json           leadership tasks (shown to the admin only)
       files.json + files/ club files shared with every department
       plans/<dept>/       the department's candidate plans (listed in depts/<dept>.json)
+      docs/<dept>/        the department's own files (listed as docs in depts/<dept>.json)
+      meetings.json       club meetings (notes files live in files/)
       keys/               file keys (made on the first run; keep them with the folder)
       visions.json        {"pin": "...", "links": {project id: url}} for the locked Visions project links
 
@@ -70,7 +72,15 @@ def main(private):
     for f in json.loads((private / 'files.json').read_text(encoding='utf-8')):
         size = seal_file(private / 'files' / f['src'], f['id'], skey, out); used.add(f['id'])
         shared.append({k: v for k, v in f.items() if k != 'src'} | {'size': size, 'name': f['src']})
-    shared_box = {'key': b64(skey), 'files': shared}
+    meetings = []
+    mpath = private / 'meetings.json'
+    for m in (json.loads(mpath.read_text(encoding='utf-8')) if mpath.exists() else []):
+        files = []
+        for f in m.get('files', []):
+            size = seal_file(private / 'files' / f['src'], f['id'], skey, out); used.add(f['id'])
+            files.append({k: v for k, v in f.items() if k != 'src'} | {'size': size, 'name': f['src']})
+        meetings.append(m | {'files': files})
+    shared_box = {'key': b64(skey), 'files': shared, 'meetings': meetings}
     every = []
     for d in DEPTS:
         data = json.loads((private / 'depts' / f'{d}.json').read_text(encoding='utf-8'))
@@ -81,6 +91,11 @@ def main(private):
             size = seal_file(private / 'plans' / d / p['src'], p['id'], k, out); used.add(p['id'])
             plans.append({kk: v for kk, v in p.items() if kk != 'src'} | {'size': size, 'name': p['src'], 'key': b64(k)})
         data['plans'] = plans
+        docs = []   # the department's own files (not candidate plans): visible to the view-only roles too
+        for f in data.get('docs', []):
+            size = seal_file(private / 'docs' / d / f['src'], f['id'], akey, out); used.add(f['id'])
+            docs.append({k: v for k, v in f.items() if k != 'src'} | {'size': size, 'name': f['src'], 'key': b64(akey)})
+        data['docs'] = docs
         data['shared'] = shared_box
         every.append(data)
         (SITE / 'data' / f'{d}.json').write_text(json.dumps(seal(data, pw[d])), encoding='utf-8')
