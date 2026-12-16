@@ -44,7 +44,7 @@ form.addEventListener('submit', async e => {
 });
 
 /* ---------- app ---------- */
-let DEPTS = [], cur = 0, isAdmin = false, tab = 'board', q = '', calM = null, monthSel = null;
+let DEPTS = [], cur = 0, isAdmin = false, tab = 'board', q = '', calM = null, monthSel = null, per = null, wk = null;
 function start(dept, data){
   isAdmin = !!data.admin;
   DEPTS = isAdmin ? data.depts : [data];
@@ -92,12 +92,16 @@ function render(){
   const v = $('#ptView');
   if (cur === -1 && tab === 'board') v.innerHTML = overview();
   else if (tab === 'board') v.innerHTML = board(ts);
+  else if (tab === 'weekly') v.innerHTML = weekly();
   else if (tab === 'months') v.innerHTML = months(ts);
   else if (tab === 'cal') v.innerHTML = cal(ts);
   else v.innerHTML = files();
   v.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => { monthSel = b.dataset.m; render(); }));
   v.querySelectorAll('[data-cm]').forEach(b => b.addEventListener('click', () => { calM = clampM(new Date(calM.getFullYear(), calM.getMonth() + (+b.dataset.cm), 1)); render(); }));
   v.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { cur = +b.dataset.go; tab = 'board'; render(); }));
+  v.querySelectorAll('[data-per]').forEach(b => b.addEventListener('click', () => { per = +b.dataset.per; wk = null; render(); }));
+  v.querySelectorAll('[data-wk]').forEach(b => b.addEventListener('click', () => { wk = Math.max(0, Math.min(WEEKS().length - 1, wk + (+b.dataset.wk))); render(); }));
+  v.querySelectorAll('[data-file]').forEach(b => b.addEventListener('click', () => openFile(b)));
 }
 
 const empty = (t, s) => `<div class="pt-empty">${C.ROBOT}<b>${t}</b><p>${s}</p></div>`;
@@ -151,13 +155,93 @@ function cal(ts){
     <div class="pcal-g">${h}</div>
     <div class="pcal-lg"><span><i class="todo"></i>${ST.todo}</span><span><i class="doing"></i>${ST.doing}</span><span><i class="done"></i>${ST.done}</span></div></div>`;
 }
+const FT_ICON = {PDF: 'PDF', 'صورة': 'IMG', PowerPoint: 'PPT', HTML: 'HTML'};
+const fdate = s => { if (!s) return ''; const d = C.D(s); return `${d.getDate()} ${C.MONTHS[d.getMonth()]} ${d.getFullYear()}`; };
+const fsize = n => n > 1e6 ? `${(n / 1e6).toFixed(1)} م.ب` : `${Math.max(1, Math.round(n / 1e3))} ك.ب`;
+const canView = f => f.mime === 'application/pdf' || /^image\//.test(f.mime || '');
+function fileRow(f, key, extra = ''){
+  return `<article class="fr${f.selected ? ' sel' : ''}"><span class="fr-ic">${FT_ICON[f.type] || 'FILE'}</span>
+    <div class="fr-b"><b>${esc(f.title)}</b>${extra}<small>${fdate(f.date)}${f.size ? ` · ${fsize(f.size)}` : ''}${f.note ? ` · ${esc(f.note)}` : ''}</small></div>
+    <div class="fr-act">${canView(f) ? `<button type="button" class="btn btn-ghost btn-sm" data-file="${esc(f.id)}" data-k="${esc(key)}" data-mime="${esc(f.mime)}" data-name="${esc(f.name)}" data-act="view">عرض</button>` : ''}
+    <button type="button" class="btn btn-ghost btn-sm" data-file="${esc(f.id)}" data-k="${esc(key)}" data-mime="${esc(f.mime)}" data-name="${esc(f.name)}" data-act="dl">تحميل</button></div></article>`;
+}
 function files(){
-  const list = cur === -1 ? DEPTS.flatMap(d => (d.files || []).map(f => ({...f, _d: d}))) : (D().files || []).map(f => ({...f, _d: D()}));
-  const fl = list.filter(f => !q || [f.title, f.note, f.type].join(' ').toLowerCase().includes(q));
-  if (!fl.length) return empty('ما فيه ملفات للحين', 'ملفات القسم تنضاف هنا كروابط خاصة للقادة.');
-  return `<div class="fg">${fl.map(f => { const ok = /^https:\/\//.test(f.url || '');
-    return `<a class="fc panel" ${ok ? `href="${esc(f.url)}" target="_blank" rel="noopener noreferrer"` : ''} style="--k:${esc(f._d.color)}"><span class="ft">${esc(f.type || 'ملف')}</span>
-      <b>${esc(f.title)}</b>${f.note ? `<p>${esc(f.note)}</p>` : ''}${cur === -1 ? `<small class="ltr">${esc(f._d.name)}</small>` : ''}<span class="fo">افتح ↗</span></a>`; }).join('')}</div>`;
+  const d = cur === -1 ? DEPTS[0] : D();
+  const sh = d && d.shared, out = [];
+  if (sh && sh.files.length) {
+    const fl = sh.files.filter(f => !q || [f.title, f.note, f.cat].join(' ').toLowerCase().includes(q));
+    const cats = [...new Set(fl.map(f => f.cat))];
+    out.push(`<section class="fsec"><h3>ملفات النادي المشتركة <span>لكل الأقسام · الأحدث أولًا</span></h3>${cats.map(c => `<h4 class="fcat">${esc(c)}</h4>` +
+      fl.filter(f => f.cat === c).sort((a, b) => a.date < b.date ? 1 : -1).map(f => fileRow(f, sh.key)).join('')).join('') || '<p class="muted">ما فيه ملفات تطابق البحث.</p>'}</section>`);
+  }
+  if (cur === -1) out.push('<p class="muted">اختر قسمًا من الأعلى تشوف خطط مرشحيه وملفاته.</p>');
+  else if (d.dept !== 'club') {
+    const pl = (d.plans || []).filter(f => !q || [f.title, f.person, f.note].join(' ').toLowerCase().includes(q));
+    const sel = pl.filter(f => f.selected), rest = pl.filter(f => !f.selected);
+    let h = '';
+    if (d.plans_link) h += `<article class="fr sel"><span class="fr-ic">PDF</span><div class="fr-b"><b>${esc(d.plans_link.title)}</b><span class="fr-who">${esc(d.plans_link.person)} <em class="ok">الخطة المعتمدة ✓</em></span><small>${fdate(d.plans_link.date)} · ${esc(d.plans_link.note)}</small></div><div class="fr-act"><a class="btn btn-ghost btn-sm" href="${esc(d.plans_link.url)}" target="_blank" rel="noopener">عرض</a></div></article>`;
+    h += sel.map(f => fileRow(f, d.docs_key, `<span class="fr-who">${esc(f.person)} · ${esc(f.role)} <em class="ok">الخطة المعتمدة ✓</em></span>`)).join('');
+    if (rest.length) h += `<h4 class="fcat">خطط المرشحين الآخرين</h4>` + rest.map(f => fileRow(f, d.docs_key, `<span class="fr-who">${esc(f.person)} · ${esc(f.role)}</span>`)).join('');
+    out.push(`<section class="fsec"><h3>خطط مرشحي القسم <span>والخطة اللي ترشّحت</span></h3>${h || '<p class="muted">ما وصلت خطط مرشحين لهالقسم للحين.</p>'}</section>`);
+    const links = (d.files || []).filter(f => /^https:\/\//.test(f.url || ''));
+    if (links.length) out.push(`<section class="fsec"><h3>روابط القسم</h3>${links.map(f => `<article class="fr"><span class="fr-ic">LINK</span><div class="fr-b"><b>${esc(f.title)}</b><small>${esc(f.note || '')}</small></div><div class="fr-act"><a class="btn btn-ghost btn-sm" href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">افتح ↗</a></div></article>`).join('')}</section>`);
+  }
+  return out.join('') || empty('ما فيه ملفات للحين', 'ملفات النادي تنضاف هنا.');
+}
+/* encrypted files: fetch, decrypt in the browser, then view or download */
+async function fileBlob(id, keyB64, mime){
+  const r = await fetch(`/portal/files/${id}.bin`, {cache: 'no-cache'});
+  if (!r.ok) throw new Error('net');
+  const buf = new Uint8Array(await r.arrayBuffer());
+  const key = await crypto.subtle.importKey('raw', ub64(keyB64), 'AES-GCM', false, ['decrypt']);
+  const plain = await crypto.subtle.decrypt({name: 'AES-GCM', iv: buf.slice(0, 12)}, key, buf.slice(12));
+  return new Blob([plain], {type: mime || 'application/octet-stream'});
+}
+async function openFile(b){
+  const {file, k, mime, name, act} = b.dataset;
+  const isImg = /^image\//.test(mime), win = act === 'view' && !isImg ? window.open('about:blank', '_blank') : null;
+  const label = b.textContent; b.disabled = true; b.textContent = 'جاري الفتح…';
+  try {
+    const url = URL.createObjectURL(await fileBlob(file, k, mime));
+    setTimeout(() => URL.revokeObjectURL(url), 120000);
+    if (act === 'view' && isImg) lightbox(url, name);
+    else if (act === 'view' && win) win.location.href = url;
+    else { const a = document.createElement('a'); a.href = url; a.download = name || 'file'; document.body.appendChild(a); a.click(); a.remove(); }
+  } catch (x) { if (win) win.close(); alert('تعذّر فتح الملف. جرّب مرة ثانية.'); }
+  finally { b.disabled = false; b.textContent = label; }
+}
+function lightbox(url, name){
+  const lb = document.createElement('div'); lb.className = 'lb'; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-label', name || 'صورة');
+  lb.innerHTML = `<button type="button" class="icon-btn lb-x" aria-label="إغلاق">✕</button><img alt="${esc(name || '')}">`;
+  lb.querySelector('img').src = url;
+  const close = () => { lb.remove(); removeEventListener('keydown', esc_); };
+  const esc_ = e => { if (e.key === 'Escape') close(); };
+  lb.addEventListener('click', e => { if (e.target === lb || e.target.closest('.lb-x')) close(); });
+  addEventListener('keydown', esc_);
+  document.body.appendChild(lb); lb.querySelector('.lb-x').focus();
+}
+/* weekly plan */
+const WEEKS = () => { const d = DEPTS.find(x => x.weekly); return d ? d.weekly.periods.flatMap((p, pi) => p.weeks.map(w => ({...w, pi}))) : []; };
+const curWeek = ws => { const t = iso(today); let i = 0; ws.forEach((w, k) => { if (w.start <= t) i = k; }); return i; };
+function weekly(){
+  const all = WEEKS(); if (!all.length) return empty('الخطة الأسبوعية', 'تنضاف قريبًا.');
+  if (cur === -1 || (D() && D().dept === 'club')) {
+    if (wk === null) wk = curWeek(all);
+    const w = all[wk], depts = DEPTS.filter(x => x.weekly);
+    return `<div class="wk-nav"><button class="icon-btn" type="button" data-wk="-1" aria-label="الأسبوع السابق"${wk === 0 ? ' disabled' : ''}>›</button>
+      <div><b>${esc(w.label)}</b>${w.note ? `<small>${esc(w.note)}</small>` : ''}</div><button class="icon-btn" type="button" data-wk="1" aria-label="الأسبوع التالي"${wk === all.length - 1 ? ' disabled' : ''}>‹</button></div>
+      <div class="wk-all">${depts.map(x => { const ww = x.weekly.periods.flatMap(p => p.weeks)[wk];
+        return `<article class="wk" style="--k:${esc(x.color)}"><h4 class="ltr">${esc(x.name)}</h4><ul>${(ww.items || []).map(t => `<li>${esc(t)}</li>`).join('')}</ul></article>`; }).join('')}</div>`;
+  }
+  const d = D(), W = d.weekly; if (!W) return empty('الخطة الأسبوعية', 'تنضاف قريبًا.');
+  const t = iso(today);
+  if (per === null) { per = 0; W.periods.forEach((p, i) => { if (p.weeks[0].start <= t) per = i; }); }
+  const P = W.periods[per];
+  const chips = W.periods.map((p, i) => `<button type="button" class="mc${i === per ? ' on' : ''}" data-per="${i}"><b>${esc(p.title)}</b><em>${p.weeks.length} أسابيع</em></button>`).join('');
+  const nowI = (() => { let k = -1; P.weeks.forEach((w, i) => { if (w.start <= t) k = i; }); const n = P.weeks[k + 1]; return n && n.start <= t ? -1 : k; })();
+  return `<p class="wk-src">${esc(W.source)} · <span class="muted">قابلة للتعديل حسب القاعات والموافقات</span></p><div class="mcs">${chips}</div>
+    <div class="wk-list">${P.weeks.map((w, i) => `<article class="wk${i === nowI ? ' now' : ''}"><header><b>${esc(w.label)}</b>${i === nowI ? '<span class="now-t">هذا الأسبوع</span>' : ''}${w.note ? `<small>${esc(w.note)}</small>` : ''}</header>
+      <ul>${w.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul></article>`).join('')}</div>`;
 }
 
 /* resume the session in this tab */

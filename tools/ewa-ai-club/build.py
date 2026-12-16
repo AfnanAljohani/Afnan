@@ -23,7 +23,7 @@ ROBOT = ('<svg class="robot" viewBox="0 0 120 120" aria-hidden="true"><g class="
 FAV = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='28' fill='%2307111d'/%3E"
        "%3Cg fill='none' stroke='%23e8eef5' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M60 32V20'/%3E%3Cpath d='M38 32H82L92 42V74L82 86H38L28 74V42Z'/%3E%3C/g%3E"
        "%3Ccircle cx='60' cy='15' r='7' fill='%23f26b3a'/%3E%3Ccircle cx='48' cy='58' r='8' fill='none' stroke='%2322b0ad' stroke-width='5'/%3E%3Ccircle cx='72' cy='58' r='8' fill='none' stroke='%2322b0ad' stroke-width='5'/%3E%3C/svg%3E")
-CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; "
+CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; "
        "connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'")
 ICON = lambda d, w=2: f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{d}</svg>'
 ARROW = ICON('<path d="M19 12H5M11 18l-6-6 6-6"/>')
@@ -433,6 +433,7 @@ PREVIEW = {
   <text x="436" y="222" text-anchor="end" class="pv-ink" font-weight="800" font-size="11">معدات الوقاية</text><text x="436" y="239" text-anchor="end" class="pv-dim">مطابق</text><text x="436" y="255" text-anchor="end" class="pv-okt">بانتظار تأكيد المفتّش</text></g></svg>''',
 }
 PROJ = json.loads((SITE / 'data' / 'projects.json').read_text(encoding='utf-8'))['projects']
+LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'
 TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
 EXT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>'
 
@@ -442,11 +443,11 @@ def proj_card(i, p):
     flip = ' flip' if i % 2 else ''
     num = f'{i + 1:02d}'
     return (f'<article class="proj reveal{flip}" id="{e(p["id"])}" style="--k:{e(p["color"])}">'
-            f'<a class="proj-pv" href="{e(p["url"])}" target="_blank" rel="noopener" aria-label="افتح {e(p["title"])} في نافذة جديدة">{pv}</a>'
+            f'<button type="button" class="proj-pv" data-lock="{e(p["id"])}" aria-label="افتح {e(p["title"])} (برمز)">{pv}</button>'
             f'<div class="proj-tx"><div class="proj-top"><span class="num">{num}</span><span class="stage"><i></i>{e(p["stage"])}</span></div>'
             f'<h2>{e(p["title"])}</h2><span class="proj-en ltr">{e(p["en"])}</span>'
             f'<p class="proj-sum">{e(p["summary"])}</p><ul class="feats">{feats}</ul>'
-            f'<div class="proj-foot"><a class="btn btn-k" href="{e(p["url"])}" target="_blank" rel="noopener">افتح المشروع {EXT}</a>'
+            f'<div class="proj-foot"><button type="button" class="btn btn-k" data-lock="{e(p["id"])}">{LOCK} افتح المشروع</button>'
             f'<span class="by">تصميم وتطوير: <b>{e(p["by"])}</b></span></div></div></article>')
 
 # ---------------------------------------------------------------- departments: content
@@ -516,10 +517,10 @@ def visions_projects():
     cards = ''
     for i, p in enumerate(x for x in PROJ if x.get('dept') == 'visions'):
         pv = PREVIEW.get(p.get('preview'), f'<div class="pv pv-robot">{ROBOT}</div>')
-        cards += (f'<article class="vproj panel" style="--k:{e(p["color"])}"><a class="vp-pv" href="{e(p["url"])}" target="_blank" rel="noopener" aria-label="افتح {e(p["title"])} في نافذة جديدة">{pv}</a>'
+        cards += (f'<article class="vproj panel" style="--k:{e(p["color"])}"><button type="button" class="vp-pv" data-lock="{e(p["id"])}" aria-label="افتح {e(p["title"])} (برمز)">{pv}</button>'
                   f'<div class="vp-tx"><div class="proj-top"><span class="num">{i + 1:02d}</span><span class="stage"><i></i>{e(p["stage"])}</span></div>'
                   f'<h4>{e(p["title"])}</h4><span class="proj-en ltr">{e(p["en"])}</span><p>{e(p["summary"])}</p>'
-                  f'<a class="olink" href="{e(p["url"])}" target="_blank" rel="noopener">افتح المشروع ↗</a></div></article>')
+                  f'<button type="button" class="olink lock-link" data-lock="{e(p["id"])}">{LOCK} افتح المشروع</button></div></article>')
     if not cards: return ''
     return (f'<div class="vprojs"><div class="vp-head"><h4>مشاريع <span class="ltr">Visions</span></h4>'
             f'<a class="olink" href="/projects">كل المشاريع بالتفصيل ←</a></div><div class="vp-grid">{cards}</div></div>')
@@ -562,7 +563,7 @@ for i, (s, n, en, ar, c) in enumerate(DEPTS):
   <div class="pn">{pn}</div>
 </div></section>'''
     write(f'stations/{s}.html', page(f'/stations/{s}', f'{en} · {ar} | نادي الذكاء الاصطناعي', f'{d["tag"]}. {d["lead"]}', body,
-                                    js=('common-data.js','station.js'), body_attrs=f'data-page="station" data-dept="{d["dept"]}"', quote=False))
+                                    js=('common-data.js','station.js','lock.js'), body_attrs=f'data-page="station" data-dept="{d["dept"]}"', quote=False))
 
 # ---------------------------------------------------------------- calendar
 CHEV_L = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg>'
@@ -618,14 +619,14 @@ cal = head('Calendar', 'التقويم', 'تقويم النادي وتقويم �
 </div></section>'''
 write('calendar.html', page('/calendar', 'التقويم | نادي الذكاء الاصطناعي', 'تقويم نادي الذكاء الاصطناعي وتقويم جلسات برنامج الذكاء الاصطناعي، بالميلادي والهجري.', cal, js=('common-data.js', 'calendar.js', 'progcal.js'), body_attrs='data-page="calendar"', quote=False))
 
-projects = head('Visions · الرؤى', 'مشاريع <span class="ltr">Visions</span>', 'مشاريع حقيقية من قسم Visions، من الفكرة لين نموذج يشتغل. جرّبها بنفسك من الرابط.') + f'''
+projects = head('Visions · الرؤى', 'مشاريع <span class="ltr">Visions</span>', 'مشاريع حقيقية من قسم Visions، من الفكرة لين نموذج يشتغل. تقدر تتعرف على فكرة كل مشروع هنا، وفتح المشروع نفسه برمز خاص.') + f'''
 <section class="block" style="padding-top:10px"><div class="wrap">
   <div class="projs">{''.join(proj_card(i, p) for i, p in enumerate(PROJ))}</div>
   <div class="next-proj panel reveal"><span class="np-plus" aria-hidden="true">+</span><div><h2>مشروعك ممكن يكون الجاي</h2>
     <p>عندك فكرة؟ قسم Visions يستقبلها ويقيّمها، وقسم Projects يساعدك تحوّلها لمشروع يشتغل وينعرض هنا.</p></div>
     <div class="cta"><a class="btn btn-teal" href="/stations/ai-forge-visions#visions">شارك فكرتك</a><a class="btn btn-ghost" href="/join">انضم للنادي</a></div></div>
 </div></section>'''
-write('projects.html', page('/projects', 'مشاريع Visions | نادي الذكاء الاصطناعي', 'مشاريع قسم Visions في نادي الذكاء الاصطناعي: الشاشة التدريبية الذكية، والتحضير الذكي، ومأمن للإخلاء، ورؤية السلامة.', projects, body_attrs='data-page="projects"', quote=False))
+write('projects.html', page('/projects', 'مشاريع Visions | نادي الذكاء الاصطناعي', 'مشاريع قسم Visions في نادي الذكاء الاصطناعي: الشاشة التدريبية الذكية، والتحضير الذكي، ومأمن للإخلاء، ورؤية السلامة.', projects, js=('lock.js',), body_attrs='data-page="projects"', quote=False))
 
 # ---------------------------------------------------------------- events (from data/events.json)
 EVD = json.loads((SITE / 'data' / 'events.json').read_text(encoding='utf-8'))
@@ -743,9 +744,10 @@ portal = f'''<section class="pt" id="portal">
       <div class="ps-brand">{ROBOT}<div><b>بوابة القادة</b><small id="ptDeptName"></small></div></div>
       <nav class="ps-nav" aria-label="أقسام البوابة">
         <button type="button" data-tab="board" aria-current="page">{P_ICON('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>')}<span>لوحة المهام</span></button>
+        <button type="button" data-tab="weekly">{P_ICON('<path d="M8 3v4M16 3v4"/><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 12h4M7 16h8"/>')}<span>الخطة الأسبوعية</span></button>
         <button type="button" data-tab="months">{P_ICON('<path d="M4 6h16M4 12h16M4 18h10"/>')}<span>مهام الأشهر</span></button>
         <button type="button" data-tab="cal">{P_ICON('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>')}<span>تقويم المهام</span></button>
-        <button type="button" data-tab="files">{P_ICON('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>')}<span>ملفات القسم</span></button>
+        <button type="button" data-tab="files">{P_ICON('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>')}<span>ملفات النادي</span></button>
       </nav>
       <div class="ps-foot"><div class="ps-lead" id="ptLeader"></div>
         <button type="button" class="btn btn-ghost btn-sm" id="ptOut">{P_ICON('<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/>')}خروج</button></div>

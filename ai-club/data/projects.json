@@ -1,5 +1,5 @@
 {
-  "readme": "مشاريع النادي الحقيقية. مشاريع قسم Visions (dept: visions تظهر في صفحة القسم). لإضافة مشروع: أضف عنصرًا هنا ثم شغّل python3 tools/ewa-ai-club/build.py. preview: screen أو attendance أو evacuation أو vision أو robot. لا تضف بيانات شخصية ولا روابط لوحات الإدارة، ولا صور أو شعار أو خرائط تخص الأكاديمية.",
+  "readme": "مشاريع قسم Visions (dept: visions تظهر في صفحة القسم). روابط المشاريع مو هنا: محفوظة مشفّرة برمز خاص (data/visions-lock.json) ويضيفها tools/ewa-ai-club/portal_encrypt.py من الملف الخاص visions.json. preview: screen أو attendance أو evacuation أو vision أو robot. لا تضف بيانات شخصية ولا صور أو شعار أو خرائط تخص الأكاديمية.",
   "projects": [
     {
       "id": "smart-screen",
@@ -14,7 +14,6 @@
       ],
       "stage": "نموذج يعمل",
       "by": "أفنان الجهني",
-      "url": "https://afnanaljohani.github.io/Afnan/ai-club-screen/",
       "preview": "screen",
       "color": "#22b0ad",
       "dept": "visions"
@@ -32,7 +31,6 @@
       ],
       "stage": "نموذج يعمل",
       "by": "أفنان الجهني",
-      "url": "https://ewa-attendance.vercel.app/",
       "preview": "attendance",
       "color": "#f26b3a",
       "dept": "visions"
@@ -50,7 +48,6 @@
       ],
       "stage": "نسخة تجريبية",
       "by": "أفنان الجهني",
-      "url": "https://afnanaljohani.github.io/evacuation-plan/",
       "preview": "evacuation",
       "color": "#3fbf7f",
       "dept": "visions"
@@ -68,7 +65,6 @@
       ],
       "stage": "نموذج تجريبي",
       "by": "أفنان الجهني",
-      "url": "https://afnanaljohani.github.io/ewa-safety-vision/",
       "preview": "vision",
       "color": "#e7b85c",
       "dept": "visions"
