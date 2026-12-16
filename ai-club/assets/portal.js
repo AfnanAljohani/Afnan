@@ -183,7 +183,7 @@ function files(){
   const sh = d && d.shared, out = [];
   if (ME && ME.secret && ME.secret.files.length && (cur === -1 || (d && d.dept === 'club'))) {
     const xs = ME.secret.files.filter(f => !q || [f.title, f.note, f.cat].join(' ').toLowerCase().includes(q));
-    if (xs.length) out.push(`<section class="fsec fsec-x"><h3>🔒 ملفات القيادة السرية <span>لرئيسة النادي فقط · ما تظهر للنائبة ولا للمستشار ولا للأقسام</span></h3>${[...new Set(xs.map(f => f.cat))].map(c => `<h4 class="fcat">${esc(c)}</h4>` + xs.filter(f => f.cat === c).map(f => fileRow(f, ME.secret.key)).join('')).join('')}</section>`);
+    if (xs.length) out.push(`<section class="fsec fsec-x"><h3>🔒 ملفات القيادة السرية <span>لرئيسة النادي فقط · الأحدث أولًا · ما تظهر للنائبة ولا للمستشار ولا للأقسام</span></h3>${[...new Set(xs.map(f => f.cat))].map(c => `<h4 class="fcat">${esc(c)}</h4>` + xs.filter(f => f.cat === c).sort((a, b) => a.date < b.date ? 1 : -1).map(f => fileRow(f, ME.secret.key)).join('')).join('')}</section>`);
   }
   if (sh && sh.files.length) {
     const fl = sh.files.filter(f => !q || [f.title, f.note, f.cat].join(' ').toLowerCase().includes(q));
