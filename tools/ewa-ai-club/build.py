@@ -747,6 +747,7 @@ portal = f'''<section class="pt" id="portal">
       <div class="ps-brand">{ROBOT}<div><b>بوابة القادة</b><small id="ptDeptName"></small></div></div>
       <nav class="ps-nav" aria-label="أقسام البوابة">
         <button type="button" data-tab="news">{P_ICON('<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M16 8a5 5 0 0 1 0 8M19 5a9 9 0 0 1 0 14"/>')}<span>الإعلانات</span><em class="nb" id="ptNewsN" hidden></em></button>
+        <button type="button" data-tab="profile" id="ptProfTab" hidden>{P_ICON('<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4l-5.2 2.7 1-5.8L3.5 9.2l5.9-.9z"/>')}<span>ملف النادي</span></button>
         <button type="button" data-tab="board" aria-current="page">{P_ICON('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>')}<span>لوحة المهام</span></button>
         <button type="button" data-tab="weekly">{P_ICON('<path d="M8 3v4M16 3v4"/><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 12h4M7 16h8"/>')}<span>الخطة الأسبوعية</span></button>
         <button type="button" data-tab="months">{P_ICON('<path d="M4 6h16M4 12h16M4 18h10"/>')}<span>مهام الأشهر</span></button>

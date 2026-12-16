@@ -51,6 +51,8 @@ function start(dept, data){
   cur = isAdmin ? -1 : 0;
   $('#ptLogin').hidden = true; $('#ptApp').hidden = false; pwIn.value = '';
   $('#ptDepts').hidden = !isAdmin;
+  $('#ptProfTab').hidden = !(isAdmin && DEPTS.some(x => x.profile));
+  if (tab === 'profile' && $('#ptProfTab').hidden) tab = 'board';
   const m = new Date(today.getFullYear(), today.getMonth(), 1);
   calM = clampM(m); monthSel = iso(calM).slice(0, 7);
   render();
@@ -91,12 +93,14 @@ function render(){
   const ts = allTasks();
   $('#ptTitle').innerHTML = d ? `<span class="ltr">${esc(d.name)}</span> · ${esc(d.ar)}` : 'نظرة عامة على الأقسام';
   $('#ptSub').innerHTML = `${ts.length ? `<span class="pill-k">${pct(ts)}% مكتمل</span>` : '<span class="pill-k idle">بانتظار المهام</span>'}${d && d.updated ? `<span>آخر تحديث: ${fmt(d.updated)}</span>` : ''}`;
+  if (tab === 'profile') { const c = DEPTS.find(x => x.profile); $('#ptTitle').textContent = 'ملف النادي'; $('#ptSub').innerHTML = c && c.updated ? `<span>آخر تحديث: ${fmt(c.updated)}</span>` : ''; }
   const v = $('#ptView');
   if (cur === -1 && tab === 'board') v.innerHTML = overview();
   else if (tab === 'board') v.innerHTML = board(ts);
   else if (tab === 'weekly') v.innerHTML = weekly();
   else if (tab === 'meet') v.innerHTML = meetings();
   else if (tab === 'news') { v.innerHTML = news(); loadNewsImages(v); }
+  else if (tab === 'profile') v.innerHTML = profile();
   else if (tab === 'months') v.innerHTML = months(ts);
   else if (tab === 'cal') v.innerHTML = cal(ts);
   else v.innerHTML = files();
@@ -227,6 +231,32 @@ function lightbox(url, name){
   lb.addEventListener('click', e => { if (e.target === lb || e.target.closest('.lb-x')) close(); });
   addEventListener('keydown', esc_);
   document.body.appendChild(lb); lb.querySelector('.lb-x').focus();
+}
+/* club profile (leadership only): milestones with dates, leadership, department heads, projects, links */
+const PST = {done: 'تم', wait: 'معلّق', set: 'موعد', plan: 'خطة', next: 'قادم'};
+const pdate = (s, e, label) => label || (e ? `${fdate(s).replace(/ \d{4}$/, C.D(s).getFullYear() === C.D(e).getFullYear() ? '' : ' ' + C.D(s).getFullYear())} – ${fdate(e)}` : fdate(s));
+function profile(){
+  const c = DEPTS.find(x => x.profile), p = c && c.profile;
+  if (!p) return empty('ملف النادي', 'ما فيه بيانات للحين.');
+  const tl = p.timeline.map(t => { const st = t.end ? (iso(today) > t.end ? 'past' : iso(today) >= t.date ? 'now' : '') : (iso(today) > t.date ? 'past' : iso(today) === t.date ? 'now' : '');
+    return `<li class="tl-i ${esc(t.state)} ${st}"><span class="tl-dot"></span><div class="tl-b"><time>${esc(pdate(t.date, t.end, t.label))}</time><b>${esc(t.title)}</b>${t.note ? `<small>${esc(t.note)}</small>` : ''}</div><em class="tl-s ${esc(t.state)}">${PST[t.state] || ''}</em></li>`; }).join('');
+  const link = (title, url, by) => `<article class="fr"><span class="fr-ic">LINK</span><div class="fr-b"><b>${esc(title)}</b>${by ? `<small>إعداد ${esc(by)}</small>` : ''}</div>${/^https:\/\//.test(url || '') ? `<div class="fr-act"><a class="btn btn-ghost btn-sm" href="${esc(url)}" target="_blank" rel="noopener noreferrer">افتح ↗</a></div>` : ''}</article>`;
+  const kcol = k => (DEPTS.find(x => x.dept === k) || {}).color || '#9d8cf2';
+  return `<div class="cp">
+    <p class="cp-src">${esc(p.source)}</p>
+    <div class="cp-stats">${p.stats.map(([n, l]) => `<div class="panel"><b>${esc(n)}</b><span>${esc(l)}</span></div>`).join('')}</div>
+    <section class="panel cp-sec"><h3>سجل النادي والتواريخ</h3><ol class="tl">${tl}</ol></section>
+    <div class="cp-two">
+      <section class="panel cp-sec"><h3>قيادة النادي</h3><ul class="cp-lead">${p.leadership.map(([r, n]) => `<li><span class="av">${ini(n)}</span><div><b>${esc(n)}</b><small>${esc(r)}</small></div></li>`).join('')}</ul></section>
+      <section class="panel cp-sec"><h3>أبرز الإنجازات</h3><ul class="cp-ul">${p.achievements.map(a => `<li>${esc(a)}</li>`).join('')}</ul></section>
+    </div>
+    <section class="cp-sec"><h3>رؤساء الأقسام وخططهم</h3><div class="cp-heads">${p.heads.map(h => `<article class="panel cp-h" style="--k:${esc(kcol(h.k))}"><small class="ltr">${esc(h.en)}</small><h4>${esc(h.name)}</h4><p class="cp-who"><b>${esc(h.head)}</b><span>${h.assist.startsWith('بالتعاون') ? '' : 'المساعدون: '}${esc(h.assist)}</span></p><ul class="cp-ul">${h.plan.map(x => `<li>${esc(x)}</li>`).join('')}</ul></article>`).join('')}</div></section>
+    <div class="cp-two">
+      <section class="panel cp-sec"><h3>مشاريع تحت مظلة النادي</h3>${p.projects.map(x => link(x.title, x.url, x.by)).join('')}${p.projects_note ? `<p class="muted">${esc(p.projects_note)}</p>` : ''}</section>
+      <section class="panel cp-sec"><h3>الروابط</h3>${p.links.map(x => link(x.title, x.url)).join('')}</section>
+    </div>
+    <section class="panel cp-sec"><h3>الملفات المرفقة ومن أعدّها</h3><ul class="cp-prep">${p.prepared.map(([w, x]) => `<li><b>${esc(w)}</b><span>${esc(x)}</span></li>`).join('')}</ul></section>
+  </div>`;
 }
 /* announcements: club-wide + the department's own */
 function newsList(){
