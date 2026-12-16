@@ -4,7 +4,7 @@ Run:  python3 tools/ewa-ai-club/build.py
 Every page shares one head, the glass nav and the footer, so edit them here, not in the HTML.
 This folder sits outside ai-club, so Vercel never publishes it.
 """
-import html, pathlib
+import html, json, pathlib
 
 HERE = pathlib.Path(__file__).resolve().parent
 SITE = HERE.parent.parent / 'ai-club'
@@ -29,7 +29,7 @@ ICON = lambda d, w=2: f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColo
 ARROW = ICON('<path d="M19 12H5M11 18l-6-6 6-6"/>')
 
 NAV_LINKS = [('/', 'الرئيسية'), ('/about', 'عن النادي'), ('/stations', 'الأقسام'), ('/events', 'الفعاليات'), ('/calendar', 'التقويم'), ('/projects', 'المشاريع')]
-MORE = [('/ask', 'اسأل النادي'), ('/library', 'المكتبة'), ('/heroes', 'أبطال النادي')]
+MORE = [('/ask', 'اسأل النادي'), ('/library', 'المكتبة'), ('/heroes', 'أبطال النادي'), ('/#voices', 'آراء الأعضاء')]
 DEPTS = [  # slug, number, English, Arabic, color
   ('ai-lab', '01', 'AI Lab', 'التدريب والتطوير', '#f26b3a'),
   ('ai-forge-visions', '02', 'Projects & Visions', 'المشاريع والرؤى', '#e7b85c'),
@@ -151,6 +151,28 @@ gates = ''.join(
   f'<h3>{t}</h3><p>{d}</p><span class="go">افتح الصفحة ←</span></a>' for h, t, d, c, g in GATES)
 rail = ''.join(f'<a href="/stations/{s}" style="--k:{c}" title="{e(en)} · {e(ar)}"><i>{n}</i><span class="ltr">{e(en)}</span></a>' for s, n, en, ar, c in DEPTS)
 
+# ---------------------------------------------------------------- members' voices (attendee feedback, no names)
+_EV0 = json.loads((SITE / 'data' / 'events.json').read_text(encoding='utf-8'))
+IC_CHAT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg>'
+_AR_M = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر']
+def fb_bubble(q, src=''):
+    return f'<figure class="fbq reveal"><blockquote>{e(q)}</blockquote><figcaption><span class="fb-who">مشارك/ة في الورشة</span>{src}</figcaption></figure>'
+def voices_html(limit=6):
+    items = []
+    for ev in sorted(_EV0['events'], key=lambda x: x.get('date') or '9999', reverse=True):
+        fb = ev.get('feedback')
+        if not fb: continue
+        y, m, dd = (int(x) for x in ev['date'].split('-'))
+        src = f'<a class="fb-src" href="/events/{e(ev["slug"])}#feedback">{e(ev["title"])} · {dd} {_AR_M[m - 1]}</a>'
+        items += [fb_bubble(q, src) for q in fb.get('quotes', [])]
+    if not items: return ''
+    first = next(ev for ev in sorted(_EV0['events'], key=lambda x: x.get('date') or '', reverse=True) if ev.get('feedback'))
+    return f"""<section class="voices" id="voices" aria-labelledby="vTitle"><div class="wrap">
+  <div class="sec-head reveal"><span class="kicker">Members' voices</span><h2 id="vTitle">آراء أعضاء النادي</h2><p>وش قالوا الحضور عن فعاليات النادي، بدون أسماء.</p></div>
+  <div class="fbg">{''.join(items[:limit])}</div>
+  <a class="olink fb-more" href="/events/{e(first['slug'])}#feedback">كل آراء ورشة «{e(first['title'])}» ←</a>
+</div></section>"""
+
 home = f'''<section class="hero" aria-labelledby="heroTitle">
   <canvas id="field" aria-hidden="true"></canvas>
   <div class="hero-in wrap">
@@ -203,6 +225,7 @@ home = f'''<section class="hero" aria-labelledby="heroTitle">
     </figure>
   </div>
 </section>
+{voices_html()}
 <section class="join-end" id="join-form"><div class="wrap">
   <div class="je panel reveal">
     <div class="je-tx"><span class="kicker">Join us</span><h2>انضم لنادي الذكاء الاصطناعي</h2>
@@ -651,14 +674,15 @@ def ev_cover(ev, big=False):
     k = TYPE_K.get(ev.get('type'), '#22b0ad')
     if ev.get('img'):
         wh = f' width="{ev["imgW"]}" height="{ev["imgH"]}"' if ev.get('imgW') else ''
-        return f'<div class="ev-cover has-img" style="--k:{k}"><img src="{e(ev["img"])}" alt="صورة {e(ev["title"])}"{wh}{"" if big else " loading=\"lazy\""}></div>'
+        tall = ' tall' if ev.get('imgH', 0) > ev.get('imgW', 1) else ''
+        return f'<div class="ev-cover has-img{tall}" style="--k:{k}"><img src="{e(ev["img"])}" alt="صورة {e(ev["title"])}"{wh}{"" if big else " loading=\"lazy\""}></div>'
     return (f'<div class="ev-cover gen" style="--k:{k}" aria-hidden="true"><span class="gc-type">{e(ev.get("type", ""))}</span>'
             + (f'<span class="gc-title">{e(ev["en"])}</span>' if ev.get('en') and not big else '') + f'{ROBOT}</div>')
 
 def ev_card(ev):
     k = TYPE_K.get(ev.get('type'), '#22b0ad')
     tags = ''.join(f'<span class="tg">{e(t)}</span>' for t in ev.get('tags', [])[:3])
-    return (f'<a class="evc panel reveal" href="/events/{e(ev["slug"])}" style="--k:{k}" data-date="{e(ev["date"])}" data-end="{e(ev.get("end", ""))}">'
+    return (f'<a class="evc panel reveal" href="/events/{e(ev["slug"])}" style="--k:{k}" data-date="{e(ev["date"])}" data-end="{e(ev.get("end", ""))}"{' data-done="1"' if ev.get('feedback') else ''}>'
             f'{ev_cover(ev)}<span class="evs" data-status></span>'
             f'<div class="evc-b"><div class="evc-meta"><span>{IC_CAL}{e(ar_date(ev["date"]))}</span>{f"<span>{IC_PIN}{e(ev["mode"])}</span>" if ev.get("mode") else ""}</div>'
             f'<h3>{e(ev["title"])}</h3><p>{e(ev["desc"])}</p><div class="tgs">{tags}</div></div></a>')
@@ -674,6 +698,16 @@ events_page = head('Events', 'الفعاليات', 'دورات وورش ولقا
 write('events/index.html', page('/events', 'الفعاليات | نادي الذكاء الاصطناعي', 'دورات وورش ولقاءات نادي الذكاء الاصطناعي بتفاصيلها.', events_page,
       js=('common-data.js', 'events.js'), body_attrs='data-page="events"', quote=False))
 
+def fb_section(ev):
+    fb = ev.get('feedback')
+    if not fb: return ''
+    hl = ''.join(f'<span class="fb-hl">{e(h)}</span>' for h in fb.get('highlights', []))
+    qs = ''.join(fb_bubble(q) for q in fb.get('quotes', []))
+    ims = ''.join(f'<a class="fb-img" href="{e(i["src"])}" target="_blank" rel="noopener" aria-label="افتح {e(i["alt"])}"><img src="{e(i["src"])}" alt="{e(i["alt"])}" width="{i["w"]}" height="{i["h"]}" loading="lazy"></a>' for i in fb.get('imgs', []))
+    return (f'<section class="panel evd-box evd-fb reveal" id="feedback" aria-labelledby="fbT"><h2 id="fbT">{IC_CHAT}آراء الحضور</h2>'
+            f'<p>وش قالوا الحضور عن الورشة. نعرض الآراء بدون أسماء.</p><div class="fb-hls">{hl}</div><div class="fbg">{qs}</div>'
+            + (f'<div class="fb-imgs">{ims}</div>' if ims else '') + '</section>')
+
 for ev in EVD['events']:
     k = TYPE_K.get(ev.get('type'), '#22b0ad')
     ph = PH.get(ev.get('phase'), {})
@@ -686,7 +720,7 @@ for ev in EVD['events']:
     tags = ''.join(f'<span class="tg">{e(t)}</span>' for t in ev.get('tags', []))
     paras = ''.join(f'<p>{e(t)}</p>' for t in ev.get('details', [])) or f'<p>{e(ev["desc"])}</p>'
     ics = f'{ev["title"]}|{ev["date"]}|{ev.get("end", "")}'
-    body = f'''<section class="evd" style="--k:{k}" data-date="{e(ev["date"])}" data-end="{e(ev.get("end", ""))}"><div class="wrap evd-w">
+    body = f'''<section class="evd" style="--k:{k}" data-date="{e(ev["date"])}" data-end="{e(ev.get("end", ""))}"{' data-done="1"' if ev.get('feedback') else ''}><div class="wrap evd-w">
   <nav class="crumbs reveal" aria-label="مسار الصفحة"><a href="/">الرئيسية</a><span>›</span><a href="/events">الفعاليات</a><span>›</span><span aria-current="page">{e(ev["title"])}</span></nav>
   <div class="evd-pv reveal">{ev_cover(ev, big=True)}<span class="evs" data-status></span></div>
   <div class="evd-h reveal"><div class="tgs top"><span class="tg k">{e(ev.get("type", ""))}</span>{f'<span class="tg">{e(ph["title"])}</span>' if ph else ''}</div>
@@ -694,6 +728,7 @@ for ev in EVD['events']:
   <div class="tiles reveal">{tiles_html}</div>
   <div class="panel evd-box reveal"><h2>{EI('<path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h6M8 11h6"/>')}تفاصيل الفعالية</h2>{paras}
     {f'<p class="note-k">{e(ev["note"])}</p>' if ev.get("note") else ''}</div>
+  {fb_section(ev)}
   <div class="panel evd-state reveal" data-state>
     <div class="st-up"><b>باقي على الفعالية</b><span class="cd" data-countdown></span><button class="btn btn-k" type="button" data-ics="{e(ics)}">+ أضف لتقويمك</button></div>
     <div class="st-today"><b>الفعالية اليوم</b><span>لا تفوّتها!</span></div>

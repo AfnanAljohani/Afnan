@@ -1,19 +1,215 @@
 {
-  "_readme": "Club events and plan phases. Dates are YYYY-MM-DD. An event moves to 'past' automatically after its date (or 'end' date). Leave 'date' empty ('') for a phase item whose day is not confirmed yet; it shows as 'يُعلن الموعد'. Optional 'dept' shows an event on a department page: lab, forge, visions, studio, speaker, connect (a string or a list). Club events, plus academy events the club takes part in (like EWA FORUM). Optional 'img' (a file under /img/events/, with imgW/imgH) shows the event poster in the calendar. Each event has a 'slug' and gets its own page at /events/<slug>; optional: en, time, place, mode, speaker, note, tags, details (paragraphs). Run tools/ewa-ai-club/build.py after editing.",
-  "phases": [
-    {"id": "launch", "title": "الانطلاق", "period": "ديسمبر 2026", "start": "2026-12-09", "end": "2026-12-31", "summary": "الدورة، والتدشين الأولي، وفتح التسجيل."},
-    {"id": "build", "title": "البناء والتحدي", "period": "يناير – أوائل فبراير 2027", "start": "2027-01-01", "end": "2027-02-07", "summary": "ورش ومختبرات، وتكوين فرق المشاريع، والتحديات."},
-    {"id": "ramadan", "title": "إيقاع خفيف", "period": "رمضان", "start": "2027-02-08", "end": "2027-03-09", "summary": "محتوى وجلسات خفيفة، ومتابعة المشاريع."},
-    {"id": "closing", "title": "الختام والتسليم", "period": "مارس 2027", "start": "2027-03-10", "end": "2027-03-31", "summary": "المعرض الختامي، والتقرير النهائي، وتسليم الراية للدفعة الجاية."}
-  ],
-  "events": [
-    {"date": "2026-12-09", "phase": "launch", "type": "لقاء", "title": "اللقاء التعريفي الأول", "desc": "التعريف بالنادي وأقسامه.", "slug": "intro-meeting", "mode": "حضوري", "place": "قاعة ورشة الابتكار", "tags": ["التعريف بالنادي", "الأقسام"], "details": ["أول لقاء يجمع أعضاء النادي: نعرّف بفكرة النادي وأهدافه، وبالأقسام الخمسة وقادتها، وكيف يقدر كل متدرب يشارك ويختار القسم اللي يناسبه."]},
-    {"date": "2026-12-16", "phase": "launch", "type": "دورة", "title": "من الفكرة إلى المنتج", "desc": "ورشة مدتها ساعة عن تحويل الفكرة والبحث التطبيقي إلى منتج حقيقي، مع د. هاشم الزين.", "slug": "from-idea-to-product", "en": "From Idea to Product: Bringing Applied Research to Life", "time": "2:00 – 3:00 م", "speaker": "د. هاشم الزين", "mode": "حضوري", "place": "AI Class", "note": "بدون تسجيل مسبق", "tags": ["من الفكرة للمنتج", "البحث التطبيقي", "نقاش مفتوح"], "details": ["ورشة تطبيقية مدتها ساعة، تاخذك خطوة بخطوة من الفكرة إلى المنتج: كيف تتحوّل فكرة أو بحث تطبيقي إلى منتج حقيقي يستفيد منه الناس.", "وفي نهاية الورشة فقرة «مشروعك على الطاولة»: يسجّل المشاركون أسماءهم وأفكار مشاريعهم، وتختار القرعة الإلكترونية مشروعًا واحدًا يشرحه صاحبه.", "بعدها يناقشه د. هاشم الزين: وش اللي نجّح المشروع؟ ووش اللي عطّله؟ والحضور يشاركون في النقاش على مثال حقيقي، عشان كل واحد يقيس عليه مشروعه."]},
-    {"date": "2026-12-21", "phase": "launch", "type": "تدشين", "title": "التدشين الأولي والانطلاقة الأولى", "desc": "انطلاقة النادي مع فتح التسجيل.", "slug": "launch", "mode": "حضوري", "tags": ["انطلاقة النادي", "فتح التسجيل"], "details": ["انطلاقة النادي الرسمية مع فتح التسجيل لكل المتدربين. نعرض الأقسام الخمسة وخطة الفصل، وكيف تنضم وتختار قسمك."]},
-    {"date": "2026-12-22", "phase": "launch", "type": "ملتقى", "title": "EWA FORUM 2026", "desc": "ملتقى أكاديمية الطاقة والمياه. التفاصيل عبر قنوات النادي.", "img": "/img/events/ewa-forum-2026.jpg", "imgW": 417, "imgH": 207, "slug": "ewa-forum-2026", "en": "Energy & Water Academy Forum", "tags": ["ملتقى"], "details": ["ملتقى أكاديمية الطاقة والمياه EWA FORUM 2026. التفاصيل والمواعيد عبر قنوات النادي."]},
-    {"date": "", "phase": "build", "type": "ورشة", "title": "الورشة الأولى: مدخل إلى الذكاء الاصطناعي وهندسة الأوامر", "desc": "تعريف بالذكاء الاصطناعي وأنواعه، وهندسة الأوامر. من AI Lab.", "dept": "lab", "slug": "workshop-ai-prompting", "tags": ["AI Lab", "هندسة الأوامر"], "details": ["ورشة من AI Lab تعرّفك بالذكاء الاصطناعي وأنواعه، وكيف تكتب أوامر (Prompts) واضحة تطلع لك نتائج أفضل."]},
-    {"date": "", "phase": "build", "type": "ورشة", "title": "الورشة الثانية: رفع الإنتاجية بالذكاء الاصطناعي", "desc": "من AI Lab.", "dept": "lab", "slug": "workshop-productivity", "tags": ["AI Lab", "الإنتاجية"], "details": ["ورشة عملية من AI Lab عن أدوات الذكاء الاصطناعي اللي توفّر وقتك في الدراسة والشغل."]},
-    {"date": "", "phase": "build", "type": "مشاريع", "title": "تكوين فرق المشاريع والتحديات", "desc": "فرق صغيرة متعددة المهارات تبني نماذج أولية.", "dept": "forge", "slug": "project-teams", "tags": ["Projects", "مشاريع"], "details": ["نكوّن فرقًا صغيرة متعددة المهارات، وكل فريق يشتغل على تحدٍّ ويبني نموذجًا أوليًا بمتابعة من قسم Projects."]},
-    {"date": "", "phase": "closing", "type": "معرض", "title": "المعرض الختامي وتسليم الراية", "desc": "عرض المشاريع، والتقرير النهائي، وتسليم الراية للدفعة الجاية.", "slug": "showcase", "tags": ["معرض", "تسليم الراية"], "details": ["نعرض مشاريع الأعضاء، ونقدّم التقرير النهائي، ونسلّم قيادة النادي للدفعة الجاية."]}
-  ]
+ "_readme": "Club events and plan phases. Dates are YYYY-MM-DD. An event moves to 'past' automatically after its date (or 'end' date). Leave 'date' empty ('') for a phase item whose day is not confirmed yet; it shows as 'يُعلن الموعد'. Optional 'dept' shows an event on a department page: lab, forge, visions, studio, speaker, connect (a string or a list). Club events, plus academy events the club takes part in (like EWA FORUM). Optional 'img' (a file under /img/events/, with imgW/imgH) shows the event poster in the calendar. Each event has a 'slug' and gets its own page at /events/<slug>; optional: en, time, place, mode, speaker, note, tags, details (paragraphs). Run tools/ewa-ai-club/build.py after editing. Optional 'feedback' {highlights, quotes, imgs} shows attendee opinions under the event and in «آراء أعضاء النادي» on the home page (no names); an event with feedback shows as past.",
+ "phases": [
+  {
+   "id": "launch",
+   "title": "الانطلاق",
+   "period": "ديسمبر 2026",
+   "start": "2026-12-09",
+   "end": "2026-12-31",
+   "summary": "الدورة، والتدشين الأولي، وفتح التسجيل."
+  },
+  {
+   "id": "build",
+   "title": "البناء والتحدي",
+   "period": "يناير – أوائل فبراير 2027",
+   "start": "2027-01-01",
+   "end": "2027-02-07",
+   "summary": "ورش ومختبرات، وتكوين فرق المشاريع، والتحديات."
+  },
+  {
+   "id": "ramadan",
+   "title": "إيقاع خفيف",
+   "period": "رمضان",
+   "start": "2027-02-08",
+   "end": "2027-03-09",
+   "summary": "محتوى وجلسات خفيفة، ومتابعة المشاريع."
+  },
+  {
+   "id": "closing",
+   "title": "الختام والتسليم",
+   "period": "مارس 2027",
+   "start": "2027-03-10",
+   "end": "2027-03-31",
+   "summary": "المعرض الختامي، والتقرير النهائي، وتسليم الراية للدفعة الجاية."
+  }
+ ],
+ "events": [
+  {
+   "date": "2026-12-09",
+   "phase": "launch",
+   "type": "لقاء",
+   "title": "اللقاء التعريفي الأول",
+   "desc": "التعريف بالنادي وأقسامه.",
+   "slug": "intro-meeting",
+   "mode": "حضوري",
+   "place": "قاعة ورشة الابتكار",
+   "tags": [
+    "التعريف بالنادي",
+    "الأقسام"
+   ],
+   "details": [
+    "أول لقاء يجمع أعضاء النادي: نعرّف بفكرة النادي وأهدافه، وبالأقسام الخمسة وقادتها، وكيف يقدر كل متدرب يشارك ويختار القسم اللي يناسبه."
+   ]
+  },
+  {
+   "date": "2026-12-16",
+   "phase": "launch",
+   "type": "دورة",
+   "title": "من الفكرة إلى المنتج",
+   "desc": "ورشة مدتها ساعة عن تحويل الفكرة والبحث التطبيقي إلى منتج حقيقي، مع د. هاشم الزين.",
+   "slug": "from-idea-to-product",
+   "en": "From Idea to Product: Bringing Applied Research to Life",
+   "time": "2:00 – 3:00 م",
+   "speaker": "د. هاشم الزين",
+   "mode": "حضوري",
+   "place": "AI Class · أكاديمية الطاقة والمياه",
+   "note": "بدون تسجيل مسبق",
+   "tags": [
+    "من الفكرة للمنتج",
+    "البحث التطبيقي",
+    "نقاش مفتوح"
+   ],
+   "details": [
+    "ورشة تطبيقية مدتها ساعة، تاخذك خطوة بخطوة من الفكرة إلى المنتج: كيف تتحوّل فكرة أو بحث تطبيقي إلى منتج حقيقي يستفيد منه الناس، من التفكير الإبداعي إلى حلول هندسية على أرض الواقع.",
+    "مقدّم الورشة د. هاشم الزين: خبرة أكثر من 25 سنة، وشريك مؤسس لشركتي DarTec Engineering و HealTec Manufacturing، ودكتوراه في الهندسة الميكانيكية من جامعة ويسكونسن–ماديسون (UW–Madison).",
+    "وفي نهاية الورشة فقرة «مشروعك على الطاولة»: يسجّل المشاركون أسماءهم وأفكار مشاريعهم، وتختار القرعة الإلكترونية مشروعًا واحدًا يشرحه صاحبه.",
+    "بعدها يناقشه د. هاشم الزين: وش اللي نجّح المشروع؟ ووش اللي عطّله؟ والحضور يشاركون في النقاش على مثال حقيقي، عشان كل واحد يقيس عليه مشروعه.",
+    "تقديم: مركز الابتكار · تنظيم: أعضاء نادي الذكاء الاصطناعي."
+   ],
+   "img": "/img/events/from-idea-to-product.jpg",
+   "imgW": 876,
+   "imgH": 1072,
+   "feedback": {
+    "highlights": [
+     "ساعة ما ينمل منها",
+     "نبي ورش أكثر!",
+     "لغة البزنس مهمة",
+     "شرح ممتاز"
+    ],
+    "quotes": [
+     "يعطيكم العافية جميعًا، الصراحة كانت ساعة ما ينمل منها وما حسيت بالوقت طول الدورة، تبارك الرحمن",
+     "ممتازة جدًا 👌 الأستاذ متمكن في مجاله ومتحدث رائع",
+     "كلامه عن البزنس مهم جدًا، لأن كثير ناس متمكنين في تخصصاتهم، بس عند البزنس ولغة المال وأخذ العوامل الثانية في الاعتبار.. هنا تكمن الإشكالية",
+     "الله يعطيكم العافية جميعًا 🤍 الورشة كانت رهيبة جدًا، منجد نحتاج ورش أكثر 🤩",
+     "راااائعة واستفدت منها، وطريقة شرحه كمان ممتازة 👏",
+     "ورشة عظيمة الصراحة، مجهود يشكر من منظمينها 🫡",
+     "رائعة، استفدت كثير صراحة 🤩 ويا ليت لو عندكم لينكدإن الأستاذ تشاركونا",
+     "الله يعافيك 🫶 الصراحة الملقي رهيب ماشاءالله",
+     "جدا رهيييب 🔥"
+    ],
+    "imgs": [
+     {
+      "src": "/img/events/from-idea-to-product-feedback-1.jpg",
+      "w": 1080,
+      "h": 1350,
+      "alt": "آراء الحضور في ورشة من الفكرة إلى المنتج، الجزء 1 من 2"
+     },
+     {
+      "src": "/img/events/from-idea-to-product-feedback-2.jpg",
+      "w": 1080,
+      "h": 1350,
+      "alt": "آراء الحضور في ورشة من الفكرة إلى المنتج، الجزء 2 من 2"
+     }
+    ]
+   }
+  },
+  {
+   "date": "2026-12-21",
+   "phase": "launch",
+   "type": "تدشين",
+   "title": "التدشين الأولي والانطلاقة الأولى",
+   "desc": "انطلاقة النادي مع فتح التسجيل.",
+   "slug": "launch",
+   "mode": "حضوري",
+   "tags": [
+    "انطلاقة النادي",
+    "فتح التسجيل"
+   ],
+   "details": [
+    "انطلاقة النادي الرسمية مع فتح التسجيل لكل المتدربين. نعرض الأقسام الخمسة وخطة الفصل، وكيف تنضم وتختار قسمك."
+   ]
+  },
+  {
+   "date": "2026-12-22",
+   "phase": "launch",
+   "type": "ملتقى",
+   "title": "EWA FORUM 2026",
+   "desc": "ملتقى أكاديمية الطاقة والمياه. التفاصيل عبر قنوات النادي.",
+   "img": "/img/events/ewa-forum-2026.jpg",
+   "imgW": 417,
+   "imgH": 207,
+   "slug": "ewa-forum-2026",
+   "en": "Energy & Water Academy Forum",
+   "tags": [
+    "ملتقى"
+   ],
+   "details": [
+    "ملتقى أكاديمية الطاقة والمياه EWA FORUM 2026. التفاصيل والمواعيد عبر قنوات النادي."
+   ]
+  },
+  {
+   "date": "",
+   "phase": "build",
+   "type": "ورشة",
+   "title": "الورشة الأولى: مدخل إلى الذكاء الاصطناعي وهندسة الأوامر",
+   "desc": "تعريف بالذكاء الاصطناعي وأنواعه، وهندسة الأوامر. من AI Lab.",
+   "dept": "lab",
+   "slug": "workshop-ai-prompting",
+   "tags": [
+    "AI Lab",
+    "هندسة الأوامر"
+   ],
+   "details": [
+    "ورشة من AI Lab تعرّفك بالذكاء الاصطناعي وأنواعه، وكيف تكتب أوامر (Prompts) واضحة تطلع لك نتائج أفضل."
+   ]
+  },
+  {
+   "date": "",
+   "phase": "build",
+   "type": "ورشة",
+   "title": "الورشة الثانية: رفع الإنتاجية بالذكاء الاصطناعي",
+   "desc": "من AI Lab.",
+   "dept": "lab",
+   "slug": "workshop-productivity",
+   "tags": [
+    "AI Lab",
+    "الإنتاجية"
+   ],
+   "details": [
+    "ورشة عملية من AI Lab عن أدوات الذكاء الاصطناعي اللي توفّر وقتك في الدراسة والشغل."
+   ]
+  },
+  {
+   "date": "",
+   "phase": "build",
+   "type": "مشاريع",
+   "title": "تكوين فرق المشاريع والتحديات",
+   "desc": "فرق صغيرة متعددة المهارات تبني نماذج أولية.",
+   "dept": "forge",
+   "slug": "project-teams",
+   "tags": [
+    "Projects",
+    "مشاريع"
+   ],
+   "details": [
+    "نكوّن فرقًا صغيرة متعددة المهارات، وكل فريق يشتغل على تحدٍّ ويبني نموذجًا أوليًا بمتابعة من قسم Projects."
+   ]
+  },
+  {
+   "date": "",
+   "phase": "closing",
+   "type": "معرض",
+   "title": "المعرض الختامي وتسليم الراية",
+   "desc": "عرض المشاريع، والتقرير النهائي، وتسليم الراية للدفعة الجاية.",
+   "slug": "showcase",
+   "tags": [
+    "معرض",
+    "تسليم الراية"
+   ],
+   "details": [
+    "نعرض مشاريع الأعضاء، ونقدّم التقرير النهائي، ونسلّم قيادة النادي للدفعة الجاية."
+   ]
+  }
+ ]
 }

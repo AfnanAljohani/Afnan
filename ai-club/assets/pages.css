@@ -602,3 +602,26 @@ button.proj-pv,button.vp-pv{padding:0;border:0;background:none;cursor:pointer;fo
 .lk-err{min-height:22px;margin-top:8px;color:#f0628a!important;font-weight:700}
 .lk-act{display:flex;gap:8px;justify-content:center;margin-top:6px}
 .code pre m{color:var(--mute);font-style:italic}
+
+/* members' voices + event feedback */
+.voices{padding:40px 0 10px}
+.fbg{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;align-items:start}
+.fbq{margin:0;position:relative;padding:16px 18px 12px;border-radius:18px 18px 18px 6px;background:var(--panel2);border:1px solid var(--line2);display:grid;gap:10px;box-shadow:0 16px 40px -28px rgba(0,0,0,.7)}
+.fbq::before{content:"";position:absolute;inset-inline-start:0;top:14px;bottom:14px;width:3px;border-radius:3px;background:linear-gradient(var(--teal),#f26b3a)}
+.fbq blockquote{margin:0;font-size:16px;line-height:1.95;color:var(--ink)}
+.fbq figcaption{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px}
+.fb-who{color:var(--teal);font-weight:700}
+.fb-src{color:var(--mute);text-decoration:none;border-bottom:1px dashed var(--line2)}
+.fb-src:hover{color:var(--ink)}
+.fb-more{display:inline-block;margin-top:18px}
+.evd-fb .fbg{margin-top:14px}
+.fb-hls{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.fb-hl{display:inline-flex;padding:7px 14px;border-radius:999px;font-weight:800;font-size:14px;background:color-mix(in srgb,#e7b85c 16%,transparent);color:#e7b85c;border:1px solid color-mix(in srgb,#e7b85c 35%,transparent)}
+.fb-hl:nth-child(odd){background:color-mix(in srgb,var(--teal) 14%,transparent);color:var(--teal);border-color:color-mix(in srgb,var(--teal) 32%,transparent)}
+.fb-imgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
+.fb-img{display:block;border-radius:16px;overflow:hidden;border:1px solid var(--line2);transition:transform .25s var(--ease)}
+.fb-img:hover{transform:translateY(-3px)}
+.fb-img img{display:block;width:100%;height:auto}
+.ev-cover.has-img.tall img{object-position:50% 0}
+.evd-pv .ev-cover.has-img.tall img{object-position:center}
+@media (max-width:600px){.fb-imgs{grid-template-columns:1fr}.fbq blockquote{font-size:15px}}

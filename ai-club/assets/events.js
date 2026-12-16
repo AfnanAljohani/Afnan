@@ -5,6 +5,7 @@ const C = window.CLUB, $$ = s => [...document.querySelectorAll(s)];
 const t = C.today();
 const status = el => {
   const s = el.dataset.date; if (!s) return 'tbd';
+  if (el.dataset.done) return 'past';   // it took place (attendee feedback is in)
   const d = C.D(s), e = el.dataset.end ? C.D(el.dataset.end) : d;
   return e < t ? 'past' : (d <= t ? 'today' : 'up');
 };
