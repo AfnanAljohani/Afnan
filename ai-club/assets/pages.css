@@ -601,3 +601,4 @@ button.proj-pv,button.vp-pv{padding:0;border:0;background:none;cursor:pointer;fo
 .lk-card input:focus{border-color:var(--teal);box-shadow:0 0 0 3px color-mix(in srgb,var(--teal) 22%,transparent)}
 .lk-err{min-height:22px;margin-top:8px;color:#f0628a!important;font-weight:700}
 .lk-act{display:flex;gap:8px;justify-content:center;margin-top:6px}
+.code pre m{color:var(--mute);font-style:italic}
