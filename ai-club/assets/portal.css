@@ -185,3 +185,14 @@
 .mt-chk{margin-top:12px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,#f0628a 10%,transparent);border:1px dashed color-mix(in srgb,#f0628a 45%,transparent);font-size:14px;color:var(--ink2)}
 .mt-chk b{color:#f0628a}
 .mt-files{margin-top:12px}
+/* announcements */
+.ps-nav .nb{font-style:normal;margin-inline-start:auto;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#f26b3a;color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center}
+.nw-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+@media (max-width:900px){.nw-list{grid-template-columns:1fr}}
+.nw{padding:18px 20px;border-inline-start:4px solid var(--k);--grad:none}
+.nw header{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.nw-d{font-size:13px;color:var(--mute)}
+.nw h3{font-size:18px;margin-bottom:6px}.nw p{color:var(--ink2);font-size:15px;line-height:1.9}
+.nw-img{display:block;width:100%;margin-top:12px;padding:0;border:1px solid var(--line2);border-radius:12px;overflow:hidden;background:var(--panel2);cursor:zoom-in;min-height:60px}
+.nw-img img{display:block;width:100%;height:auto}.nw-img span{display:block;padding:18px;color:var(--mute);font-size:13px}
+@media (max-width:900px){.ps-nav{grid-template-columns:repeat(4,minmax(0,1fr))}}

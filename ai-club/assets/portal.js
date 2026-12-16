@@ -87,6 +87,7 @@ function render(){
   const roleTitle = ROLE === 'admin' ? 'رئيسة النادي' : (ME.role_title || '');
   $('#ptDeptName').textContent = isAdmin ? roleTitle + (ROLE === 'admin' ? ' · كل الصلاحيات' : ' · عرض فقط') : `${d.name} · ${d.ar}`;
   $('#ptLeader').innerHTML = d ? `<span class="av">${ini(d.leader)}</span><div><b>${esc(d.leader || '')}</b><small>قائد القسم</small></div>` : `<span class="av">★</span><div><b>${esc(ROLE === 'admin' ? 'إدارة النادي' : (ME.person || roleTitle))}</b><small>${esc(roleTitle)}</small></div>`;
+  const nn = newsList().length; $('#ptNewsN').hidden = !nn; $('#ptNewsN').textContent = nn;
   const ts = allTasks();
   $('#ptTitle').innerHTML = d ? `<span class="ltr">${esc(d.name)}</span> · ${esc(d.ar)}` : 'نظرة عامة على الأقسام';
   $('#ptSub').innerHTML = `${ts.length ? `<span class="pill-k">${pct(ts)}% مكتمل</span>` : '<span class="pill-k idle">بانتظار المهام</span>'}${d && d.updated ? `<span>آخر تحديث: ${fmt(d.updated)}</span>` : ''}`;
@@ -95,6 +96,7 @@ function render(){
   else if (tab === 'board') v.innerHTML = board(ts);
   else if (tab === 'weekly') v.innerHTML = weekly();
   else if (tab === 'meet') v.innerHTML = meetings();
+  else if (tab === 'news') { v.innerHTML = news(); loadNewsImages(v); }
   else if (tab === 'months') v.innerHTML = months(ts);
   else if (tab === 'cal') v.innerHTML = cal(ts);
   else v.innerHTML = files();
@@ -225,6 +227,29 @@ function lightbox(url, name){
   lb.addEventListener('click', e => { if (e.target === lb || e.target.closest('.lb-x')) close(); });
   addEventListener('keydown', esc_);
   document.body.appendChild(lb); lb.querySelector('.lb-x').focus();
+}
+/* announcements: club-wide + the department's own */
+function newsList(){
+  const d = cur === -1 ? DEPTS[0] : D(); if (!d) return [];
+  const sh = (d.shared && d.shared.news) || [];
+  const own = cur === -1 ? DEPTS.flatMap(x => (x.news || []).map(n => ({...n, _d: x}))) : (d.news || []).map(n => ({...n, _d: d}));
+  return [...sh, ...own].sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : (a._d ? -1 : 1));
+}
+function news(){
+  const l = newsList(); if (!l.length) return empty('ما فيه إعلانات', 'إعلانات النادي وتاسكات القسم تطلع هنا.');
+  const d = cur === -1 ? DEPTS[0] : D(), key = d.shared && d.shared.key;
+  return `<div class="nw-list">${l.map(n => `<article class="nw panel${n._d ? ' own' : ''}" style="--k:${esc(n._d ? n._d.color : '#9d8cf2')}">
+    <header><span class="nw-d">${fdate(n.date)}</span>${n._d ? `<span class="tk-tag">${cur === -1 ? `<span class="ltr">${esc(n._d.name)}</span>` : 'خاص بقسمك'}</span>` : '<span class="tk-tag">لكل الأقسام</span>'}</header>
+    <h3>${esc(n.title)}</h3><p>${esc(n.body)}</p>
+    ${n.file && key ? `<button type="button" class="nw-img" data-nimg="${esc(n.file)}" data-k="${esc(key)}" aria-label="تكبير الصورة"><span>تُحمَّل الصورة…</span></button>` : ''}</article>`).join('')}</div>`;
+}
+async function loadNewsImages(root){
+  for (const b of root.querySelectorAll('[data-nimg]')) {
+    try {
+      const url = URL.createObjectURL(await fileBlob(b.dataset.nimg, b.dataset.k, 'image/jpeg'));
+      b.innerHTML = `<img src="${url}" alt="">`; b.addEventListener('click', () => lightbox(url, ''));
+    } catch (x) { b.innerHTML = '<span>تعذّر تحميل الصورة</span>'; }
+  }
 }
 /* club meetings (shared with every department) */
 function meetings(){

@@ -11,6 +11,7 @@ Keep them in a private folder on your computer, with this layout:
       plans/<dept>/       the department's candidate plans (listed in depts/<dept>.json)
       docs/<dept>/        the department's own files (listed as docs in depts/<dept>.json)
       meetings.json       club meetings (notes files live in files/)
+      news.json           announcements for every department (each depts/<dept>.json can add its own 'news')
       keys/               file keys (made on the first run; keep them with the folder)
       visions.json        {"pin": "...", "links": {project id: url}} for the locked Visions project links
 
@@ -80,7 +81,9 @@ def main(private):
             size = seal_file(private / 'files' / f['src'], f['id'], skey, out); used.add(f['id'])
             files.append({k: v for k, v in f.items() if k != 'src'} | {'size': size, 'name': f['src']})
         meetings.append(m | {'files': files})
-    shared_box = {'key': b64(skey), 'files': shared, 'meetings': meetings}
+    npath = private / 'news.json'
+    news = json.loads(npath.read_text(encoding='utf-8')) if npath.exists() else []
+    shared_box = {'key': b64(skey), 'files': shared, 'meetings': meetings, 'news': news}
     every = []
     for d in DEPTS:
         data = json.loads((private / 'depts' / f'{d}.json').read_text(encoding='utf-8'))
