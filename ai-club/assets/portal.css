@@ -268,3 +268,6 @@ section.cp-sec:not(.panel){padding:0}
 .cp-plan{margin-top:4px}.cp-plan summary{cursor:pointer;color:var(--mute);font-size:.82rem}
 .cp-plan .cp-ul{margin-top:6px;font-size:.86rem}
 @media (max-width:1100px){.cp-groups{grid-template-columns:1fr}}
+
+.fsec-l{border:1px solid color-mix(in srgb,#9d8cf2 42%,transparent);border-radius:18px;padding:16px 18px;background:color-mix(in srgb,#9d8cf2 6%,transparent)}
+.fsec-l>h3{color:#b6a8ff}

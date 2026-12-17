@@ -12,6 +12,7 @@ Keep them in a private folder on your computer, with this layout:
       docs/<dept>/        the department's own files (listed as docs in depts/<dept>.json)
       meetings.json       club meetings (notes files live in files/)
       news.json           announcements for every department (each depts/<dept>.json can add its own 'news')
+      lead.json + lead/      «ملفات قيادة النادي»: the president, the VP and the advisor (not Eng. Ammar or any department)
       secret.json + secret/  confidential files for the club president only (not the VP, the advisor or any department)
       keys/               file keys (made on the first run; keep them with the folder)
       visions.json        {"pin": "...", "links": {project id: url}} for the locked Visions project links
@@ -35,6 +36,7 @@ DEPTS = ['lab', 'projects', 'visions', 'studio', 'speaker', 'connect']
 # view-only leadership roles: every department, but only the approved plans (other candidates' plans stay with the admin)
 ROLES = {'vp': ('نائبة الرئيسة', 'سارة الشمراني'), 'advisor': ('مستشار النادي', 'فهد اليامي'), 'ammar': ('يتابع كل الأقسام', 'م. عمار الجهني')}
 # departments shown as one: their data is merged, and each leader's own password opens the merged department
+LEAD_ROLES = {'vp', 'advisor'}
 MERGED = {'pv': (('projects', 'المشاريع'), ('visions', 'الرؤى'))}
 PV_META = {'dept': 'pv', 'name': 'Projects · Visions', 'ar': 'المشاريع والرؤى', 'color': '#e7b85c'}
 b64 = lambda b: base64.b64encode(b).decode()
@@ -167,19 +169,31 @@ def main(private):
             size = seal_file(private / 'secret' / f['src'], f['id'], xkey, out); used.add(f['id'])
             sfiles.append({k: v for k, v in f.items() if k != 'src'} | {'size': size, 'name': f['src']})
         secret = {'key': b64(xkey), 'files': sfiles}
-    admin_box = {'admin': True, 'role': 'admin', 'depts': every} | ({'secret': secret} if secret else {})
+    # leadership files: president + VP + advisor
+    leadbox = None
+    lpath = private / 'lead.json'
+    if lpath.exists():
+        lkey = key_for(private, 'lead')
+        lfiles = []
+        for f in json.loads(lpath.read_text(encoding='utf-8')):
+            size = seal_file(private / 'lead' / f['src'], f['id'], lkey, out); used.add(f['id'])
+            lfiles.append({k: v for k, v in f.items() if k != 'src'} | {'size': size, 'name': f['src']})
+        leadbox = {'key': b64(lkey), 'files': lfiles}
+    admin_box = {'admin': True, 'role': 'admin', 'depts': every} | ({'secret': secret} if secret else {}) | ({'lead': leadbox} if leadbox else {})
     (SITE / 'data' / 'admin.json').write_text(json.dumps(seal(admin_box, pw['admin'])), encoding='utf-8')
     for role, (title, person) in ROLES.items():
         if role not in pw:
             continue
         limited = [x | {'plans': [p for p in x.get('plans', []) if p.get('selected')]} for x in every]
         box = {'admin': True, 'role': role, 'role_title': title, 'person': person, 'depts': limited}
+        if leadbox and role in LEAD_ROLES:   # «ملفات قيادة النادي»: the VP and the advisor, not Eng. Ammar
+            box['lead'] = leadbox
         (SITE / 'data' / f'{role}.json').write_text(json.dumps(seal(box, pw[role])), encoding='utf-8')
         print('sealed', role)
     for stale in out.glob('*.bin'):
         if stale.stem not in used:
             stale.unlink()
-    print('sealed admin ·', len(shared), 'shared files ·', len(secret['files']) if secret else 0, 'president-only files')
+    print('sealed admin ·', len(shared), 'shared files ·', len(leadbox['files']) if leadbox else 0, 'leadership files ·', len(secret['files']) if secret else 0, 'president-only files')
     # Visions project links: the public cards show the idea; opening a project needs the PIN
     vis = private / 'visions.json'
     if vis.exists():

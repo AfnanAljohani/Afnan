@@ -168,10 +168,10 @@ function cal(ts){
     <div class="pcal-g">${h}</div>
     <div class="pcal-lg"><span><i class="todo"></i>${ST.todo}</span><span><i class="doing"></i>${ST.doing}</span><span><i class="done"></i>${ST.done}</span></div></div>`;
 }
-const FT_ICON = {PDF: 'PDF', 'صورة': 'IMG', PowerPoint: 'PPT', HTML: 'HTML', Markdown: 'MD'};
+const FT_ICON = {PDF: 'PDF', 'صورة': 'IMG', PowerPoint: 'PPT', HTML: 'HTML', Markdown: 'MD', Excel: 'XLS'};
 const fdate = s => { if (!s) return ''; const d = C.D(s); return `${d.getDate()} ${C.MONTHS[d.getMonth()]} ${d.getFullYear()}`; };
 const fsize = n => n > 1e6 ? `${(n / 1e6).toFixed(1)} م.ب` : `${Math.max(1, Math.round(n / 1e3))} ك.ب`;
-const canView = f => f.mime === 'application/pdf' || /^(image|text)\//.test(f.mime || '');
+const canView = f => f.mime === 'application/pdf' || /^image\//.test(f.mime || '') || /^text\/plain/.test(f.mime || '');
 function fileRow(f, key, extra = ''){
   return `<article class="fr${f.selected ? ' sel' : ''}"><span class="fr-ic">${FT_ICON[f.type] || 'FILE'}</span>
     <div class="fr-b"><b>${esc(f.title)}</b>${extra}<small>${fdate(f.date)}${f.size ? ` · ${fsize(f.size)}` : ''}${f.note ? ` · ${esc(f.note)}` : ''}</small></div>
@@ -181,6 +181,12 @@ function fileRow(f, key, extra = ''){
 function files(){
   const d = cur === -1 ? DEPTS[0] : D();
   const sh = d && d.shared, out = [];
+  const box = (b, cls, head) => {
+    const xs = b.files.filter(f => !q || [f.title, f.note, f.cat].join(' ').toLowerCase().includes(q));
+    if (xs.length) out.push(`<section class="fsec ${cls}"><h3>${head}</h3>${[...new Set(xs.map(f => f.cat))].map(c => `<h4 class="fcat">${esc(c)}</h4>` + xs.filter(f => f.cat === c).sort((a, b2) => a.date < b2.date ? 1 : -1).map(f => fileRow(f, b.key)).join('')).join('')}</section>`);
+  };
+  if (ME && ME.lead && ME.lead.files.length && (cur === -1 || (d && d.dept === 'club')))
+    box(ME.lead, 'fsec-l', '🔒 ملفات قيادة النادي <span>للرئيسة والنائبة والمستشار · الأحدث أولًا</span>');
   if (ME && ME.secret && ME.secret.files.length && (cur === -1 || (d && d.dept === 'club'))) {
     const xs = ME.secret.files.filter(f => !q || [f.title, f.note, f.cat].join(' ').toLowerCase().includes(q));
     if (xs.length) out.push(`<section class="fsec fsec-x"><h3>🔒 ملفات القيادة السرية <span>لرئيسة النادي فقط · الأحدث أولًا · ما تظهر للنائبة ولا للمستشار ولا للأقسام</span></h3>${[...new Set(xs.map(f => f.cat))].map(c => `<h4 class="fcat">${esc(c)}</h4>` + xs.filter(f => f.cat === c).sort((a, b) => a.date < b.date ? 1 : -1).map(f => fileRow(f, ME.secret.key)).join('')).join('')}</section>`);
