@@ -140,7 +140,19 @@ button:focus-visible,label:focus-within{outline:2px solid var(--teal-hi);outline
 .ev b{font-family:var(--display);font-weight:700;font-size:15px;line-height:1.35}
 .ev small{color:var(--mute);font-size:12px}
 .ev .tp{font-size:11px;font-weight:800;color:var(--c)}
-.empty{color:var(--mute);font-size:13px;margin:0}
+.empty{color:var(--mute);font-size:13px;margin:0 0 10px}
+.ev{position:relative}
+.ev.mine{background:rgba(95,224,214,.06)}
+.ev-x{position:absolute;top:6px;inset-inline-end:6px;min-width:28px;height:28px;padding:0 8px;border-radius:8px;border:1px solid var(--edge);background:var(--panel);color:var(--mute);font-weight:800;font-size:15px;line-height:1}
+.ev-x:hover,.ev-x.sure{color:var(--hol);border-color:var(--hol);font-size:12px}
+.ev.mine b{padding-inline-end:40px}
+.btn.add{width:100%;justify-content:center;border-style:dashed;border-color:var(--edge-hi);color:var(--teal-hi);background:var(--teal-soft)}
+.addf{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px;border:1px solid var(--edge-hi);background:rgba(10,22,40,.7)}
+.addf input,.addf select{width:100%;min-width:0;border:1px solid var(--edge);background:var(--panel);border-radius:10px;padding:9px 11px;font-size:14px;color-scheme:dark}
+.addf input:focus,.addf select:focus{outline:2px solid var(--teal);outline-offset:0;border-color:transparent}
+.addr{display:flex;gap:8px}
+.addr>*{flex:1}
+.fl{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mute)}
 .up{display:flex;flex-direction:column;gap:6px}
 .up button{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;text-align:start;padding:8px 10px;border-radius:10px;border:1px solid var(--edge);background:rgba(255,255,255,.03)}
 .up button:hover{border-color:var(--edge-hi)}
@@ -238,7 +250,7 @@ footer{text-align:center;color:var(--dim);font-size:12px}
     <span class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13l3 3 5-6"/></svg></span>
     <div>
       <h3>ارفع ملف Excel ويتضبط تقويمك لحاله</h3>
-      <p>الملف يحتاج عمود <code>التاريخ</code> وعمود <code>العنوان</code>، واختياري: <code>النوع</code> (محاضرة، اختبار، إجازة، مشروع، تسليم، فعالية)، <code>إلى</code> لتاريخ النهاية، <code>الوقت</code>، <code>ملاحظات</code>. يقبل الأعمدة بالإنجليزي بعد (Date, Title, Type…). ما تعرف من وين تبدأ؟ حمّل النموذج وعبّيه.</p>
+      <p>الملف يحتاج عمود <code>التاريخ</code> وعمود <code>العنوان</code>، واختياري: <code>النوع</code> (محاضرة، اختبار، إجازة، مشروع، تسليم، فعالية)، <code>إلى</code> لتاريخ النهاية، <code>الوقت</code>، <code>ملاحظات</code>. يقبل الأعمدة بالإنجليزي بعد (Date, Title, Type…). ما تعرف من وين تبدأ؟ حمّل النموذج وعبّيه. وتقدر بعد تضغط على أي يوم وتضيف له شيء مهم أو أكثر، وينحفظ في متصفحك.</p>
     </div>
   </div>
 
@@ -328,14 +340,17 @@ const fullG=x=>`${DOW[x.getDay()]} ${x.getDate()} ${MON[x.getMonth()]} ${x.getFu
 function toast(msg,err){const t=$('toast');t.textContent=msg;t.classList.toggle('err',!!err);t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),3800)}
 
 /* ---------- data ---------- */
-let events=store.get('sc27-events',[]);   // {d, end, title, type, time, notes}
+let events=store.get('sc27-events',[]);   // {d, end, title, type, time, notes} from the uploaded file
+let mine=store.get('sc27-mine',[]);       // items people add by hand: {id, d, end, title, type, time, notes, mine:true}
+const saveMine=()=>store.set('sc27-mine',mine);
+let formOpen=false;
 let fileName=store.get('sc27-file','');
 let byDay={};
 function index(){
   byDay={};
   const add=(k,e)=>(byDay[k]=byDay[k]||[]).push(e);
   OCCASIONS.forEach(([d,t])=>add(d,{d,title:t,type:'occasion'}));
-  events.forEach(e=>{
+  events.concat(mine).forEach(e=>{
     if(e.end&&e.end>e.d){for(let x=day(e.d);iso(x)<=e.end;x.setDate(x.getDate()+1))add(iso(x),e)}else add(e.d,e);
   });
   const rank={exam:0,holiday:1,project:2,deadline:3,lecture:4,event:5,occasion:6};
@@ -429,7 +444,7 @@ $('tpl').addEventListener('click',()=>{
 });
 $('clear').addEventListener('click',()=>{
   const b=$('clear');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='متأكد؟ اضغط للمسح';setTimeout(()=>{delete b.dataset.sure;b.textContent='مسح البيانات'},4000);return}
-  events=[];fileName='';store.set('sc27-events',[]);store.set('sc27-file','');delete b.dataset.sure;b.textContent='مسح البيانات';index();render();toast('مسحت بيانات الملف');
+  events=[];fileName='';store.set('sc27-events',[]); /* hand-added items are kept */store.set('sc27-file','');delete b.dataset.sure;b.textContent='مسح البيانات';index();render();toast('مسحت بيانات الملف · اللي أضفته بنفسك باقي');
 });
 
 /* ---------- views ---------- */
@@ -463,8 +478,21 @@ function renderStrip(){
 function renderDay(){
   const x=day(sel),list=byDay[sel]||[];
   let h=`<div class="sd-date"><span class="num">${x.getDate()}</span><div><b>${DOW[x.getDay()]}</b><span>${MON[x.getMonth()]} ${x.getFullYear()}</span><span class="hj">${hj(hjF,x)}</span></div></div>`;
-  h+=list.length?list.map(e=>`<div class="ev" style="--c:${TYPES[e.type][1]}"><span class="tp">${TYPES[e.type][0]}</span><b>${esc(e.title)}</b>${e.time||e.notes||e.end?`<small>${[e.time,e.notes,e.end?`حتى ${day(e.end).getDate()} ${MON[day(e.end).getMonth()]}`:''].filter(Boolean).map(esc).join(' · ')}</small>`:''}</div>`).join(''):`<p class="empty">${x.getDay()>4?'عطلة نهاية الأسبوع.':'ما فيه مواعيد في هذا اليوم.'}</p>`;
+  h+=list.length?list.map(e=>`<div class="ev${e.mine?' mine':''}" style="--c:${TYPES[e.type][1]}">${e.mine?`<button type="button" class="ev-x" data-del="${e.id}" aria-label="حذف «${esc(e.title)}»">×</button>`:''}<span class="tp">${TYPES[e.type][0]}${e.mine?' · أضفته أنت':''}</span><b>${esc(e.title)}</b>${e.time||e.notes||e.end?`<small>${[e.time,e.notes,e.end?`حتى ${day(e.end).getDate()} ${MON[day(e.end).getMonth()]}`:''].filter(Boolean).map(esc).join(' · ')}</small>`:''}</div>`).join(''):`<p class="empty">${x.getDay()>4?'عطلة نهاية الأسبوع.':'ما فيه مواعيد في هذا اليوم.'}</p>`;
+  h+=formOpen?`<form class="addf" id="addf" autocomplete="off">
+      <input id="fT" required maxlength="120" placeholder="وش المهم في هذا اليوم؟" aria-label="العنوان">
+      <div class="addr"><select id="fY" aria-label="النوع">${['event','exam','deadline','project','lecture','holiday'].map(t=>`<option value="${t}">${TYPES[t][0]}</option>`).join('')}</select><input id="fH" type="time" aria-label="الوقت (اختياري)"></div>
+      <div class="addr"><label class="fl">إلى تاريخ (اختياري)<input id="fE" type="date" min="${sel}" max="${iso(RANGE_END)}"></label></div>
+      <input id="fN" maxlength="160" placeholder="ملاحظة (اختياري)" aria-label="ملاحظة">
+      <div class="addr"><button class="btn primary" type="submit">حفظ</button><button class="btn ghost" type="button" id="fC">إلغاء</button></div>
+    </form>`:`<button class="btn add" type="button" id="addBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>أضف شيء مهم لهذا اليوم</button>`;
   $('dayCard').innerHTML=h;
+  if(formOpen){const f=$('addf');$('fT').focus();
+    $('fC').onclick=()=>{formOpen=false;renderDay()};
+    f.onsubmit=ev=>{ev.preventDefault();const title=$('fT').value.trim();if(!title)return;const end=$('fE').value;
+      mine.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),d:sel,end:end&&end>sel?end:null,title,type:$('fY').value,time:$('fH').value,notes:$('fN').value.trim(),mine:true});
+      saveMine();formOpen=false;index();render();toast('انحفظ في هذا المتصفح ✓')};}
+  else $('addBtn').onclick=()=>{formOpen=true;renderDay()};
 }
 function renderUpcoming(){
   const t=iso(now)<iso(RANGE_START)?iso(RANGE_START):iso(now);
@@ -476,7 +504,7 @@ function render(){
   $('monthView').hidden=view!=='month';$('yearView').hidden=view!=='year';
   $('vMonth').classList.toggle('on',view==='month');$('vYear').classList.toggle('on',view==='year');
   view==='month'?renderMonth():renderYear();renderStrip();renderDay();renderUpcoming();
-  const n=events.length;$('status').innerHTML=n?`<b>${n}</b> موعد من «${esc(fileName)}»`:'ما فيه ملف مرفوع بعد · تشوف المناسبات فقط';
+  const n=events.length;$('status').innerHTML=(n?`<b>${n}</b> موعد من «${esc(fileName)}»`:'ما فيه ملف مرفوع بعد')+(mine.length?` · <b>${mine.length}</b> أضفتها أنت`:'');
   $('clear').hidden=!n;$('guide').hidden=!!n;
   $('tdG').textContent=fullG(now);$('tdH').textContent=hj(hjF,now);
 }
@@ -487,10 +515,13 @@ $('todayBtn').addEventListener('click',()=>{view='month';sel=iso(now);go(new Dat
 $('vMonth').addEventListener('click',()=>{view='month';render()});
 $('vYear').addEventListener('click',()=>{view='year';render()});
 document.addEventListener('click',e=>{
+  const del=e.target.closest('[data-del]');if(del){const it=mine.find(x=>x.id===del.dataset.del);if(!it)return;if(!del.dataset.sure){del.dataset.sure=1;del.textContent='حذف؟';del.classList.add('sure');setTimeout(()=>{if(del.isConnected){delete del.dataset.sure;del.textContent='×';del.classList.remove('sure')}},3000);return}
+    mine=mine.filter(x=>x!==it);saveMine();index();render();toast('انحذف');return}
+  if(e.target.closest('#dayCard'))return;
   const m=e.target.closest('[data-m]');if(m&&!m.closest('.t-modes')){view='month';go(day(m.dataset.m));return}
-  const d=e.target.closest('[data-d]');if(d){sel=d.dataset.d;const x=day(sel);if(x.getMonth()!==cur.getMonth()||view==='year'){view='month';go(new Date(x.getFullYear(),x.getMonth(),1))}else render()}
+  const d=e.target.closest('[data-d]');if(d){if(d.dataset.d!==sel)formOpen=false;sel=d.dataset.d;const x=day(sel);if(x.getMonth()!==cur.getMonth()||view==='year'){view='month';go(new Date(x.getFullYear(),x.getMonth(),1))}else render()}
 });
-document.addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e.key==='ArrowLeft')$('next').click();else if(e.key==='ArrowRight')$('prev').click()});
+document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;if(e.key==='ArrowLeft')$('next').click();else if(e.key==='ArrowRight')$('prev').click()});
 
 /* ---------- PDF ---------- */
 function pdfPage(mm){
