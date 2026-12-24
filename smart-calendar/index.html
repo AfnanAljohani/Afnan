@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>التقويم الذكي 2027</title>
+<meta name="description" content="التقويم الذكي 2027: ارفع ملف Excel ويتضبط تقويمك بالهجري والميلادي، مع المناسبات، وتحميل PDF، ومؤقت تركيز 25 دقيقة.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+/* Layout: header (name · today in both calendars) → toolbar (upload, template, PDF, month nav) → month grid beside a side rail
+   (day details, upcoming, focus timer). Dark navy board with teal accents; exams yellow, holidays pink, projects purple, occasions green. */
+:root{
+  color-scheme:dark;
+  --bg:#07101D; --panel:#0E1B31; --panel-hi:#132541; --edge:rgba(126,170,214,.16); --edge-hi:rgba(38,184,176,.5);
+  --teal:#26B8B0; --teal-hi:#5FE0D6; --teal-soft:rgba(38,184,176,.13);
+  --gold:#EDBB5C; --gold-soft:rgba(237,187,92,.14); --orange:#F2703D;
+  --ink:#EAF1F8; --mute:#93A4BC; --dim:#5D6E88; --ok:#3DD68C;
+  --exam:#FFD43B; --hol:#FF7AA8; --proj:#A66BFF; --occ:#3DD68C; --lec:#5AA9E6; --dead:#F2703D; --evt:#5FE0D6;
+  --display:"Alexandria","IBM Plex Sans Arabic",system-ui,sans-serif;
+  --body:"IBM Plex Sans Arabic","Alexandria",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(ellipse 70% 50% at 85% 0%,rgba(38,184,176,.16),transparent 60%),radial-gradient(ellipse 60% 50% at 0% 100%,rgba(166,107,255,.10),transparent 60%),var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(126,170,214,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(126,170,214,.04) 1px,transparent 1px);background-size:56px 56px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,label:focus-within{outline:2px solid var(--teal-hi);outline-offset:2px}
+.num{font-family:var(--display);font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.wrap{position:relative;max-width:1500px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+.topline{position:fixed;inset:0 0 auto;height:4px;z-index:5;background:linear-gradient(90deg,var(--proj),var(--teal),var(--gold))}
+
+/* header */
+.hdr{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 20px;border:1px solid var(--edge);border-radius:22px;background:linear-gradient(180deg,rgba(19,37,65,.8),rgba(10,22,40,.6));box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.mark{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;color:#062027;background:linear-gradient(145deg,var(--teal-hi),var(--teal));box-shadow:0 10px 26px -10px rgba(38,184,176,.8);flex:none}
+.mark svg{width:58%}
+.brand b{display:block;font-family:var(--display);font-weight:900;font-size:clamp(20px,2.2vw,30px);line-height:1.15}
+.brand span{color:var(--teal-hi);font-family:var(--display);font-weight:600;font-size:12px;letter-spacing:.3em;direction:ltr;display:block;text-align:right}
+.today{margin-inline-start:auto;text-align:end;line-height:1.4}
+.today b{display:block;font-family:var(--display);font-weight:700;font-size:17px}
+.today span{color:var(--gold);font-size:14px}
+
+/* toolbar */
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--edge);background:var(--panel);border-radius:14px;padding:10px 16px;font-weight:700;font-size:14px;white-space:nowrap;transition:border-color .2s,transform .2s}
+.btn:hover{border-color:var(--edge-hi);transform:translateY(-1px)}
+.btn svg{width:18px;height:18px;flex:none}
+.btn.primary{background:linear-gradient(145deg,var(--teal-hi),var(--teal));color:#062027;border-color:transparent}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--hol)}
+.btn input{display:none}
+.spacer{flex:1}
+.nav{display:flex;align-items:center;gap:6px;padding:4px;border:1px solid var(--edge);border-radius:14px;background:rgba(10,22,40,.7)}
+.nav .ib{width:38px;height:38px;border-radius:10px;border:none;background:transparent;display:grid;place-items:center}
+.nav .ib:hover{background:var(--panel-hi)}
+.nav .ib svg{width:18px}
+.seg{display:flex;padding:4px;border:1px solid var(--edge);border-radius:14px;background:rgba(10,22,40,.7)}
+.seg button{border:none;background:transparent;border-radius:10px;padding:7px 14px;font-weight:700;font-size:14px;color:var(--mute)}
+.seg button.on{background:var(--teal);color:#062027}
+.status{font-size:13px;color:var(--mute)}
+.status b{color:var(--teal-hi)}
+
+/* month strip */
+.months{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.months::-webkit-scrollbar{display:none}
+.cm{flex:none;position:relative;min-width:84px;display:flex;flex-direction:column;align-items:center;padding:6px 10px 9px;border-radius:12px;border:1px solid var(--edge);background:rgba(14,27,49,.7);color:var(--mute);line-height:1.2}
+.cm b{font-family:var(--display);font-weight:700;font-size:14px;color:var(--ink)}
+.cm span{font-size:11px}
+.cm.sel{background:var(--teal);border-color:var(--teal)}
+.cm.sel b,.cm.sel span{color:#062027}
+.cm.now::before{content:"";position:absolute;top:5px;inset-inline-end:6px;width:6px;height:6px;border-radius:50%;background:var(--teal-hi)}
+.cm .dots{position:absolute;bottom:3px;display:flex;gap:3px}
+.cm .dots i{width:5px;height:5px;border-radius:50%}
+
+/* layout */
+.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.panel{background:linear-gradient(160deg,rgba(19,37,65,.92),rgba(12,24,44,.92));border:1px solid var(--edge);border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 24px 48px -30px rgba(0,0,0,.75)}
+.cal{padding:16px}
+.cal-h{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.cal-h h1{margin:0;font-family:var(--display);font-weight:900;font-size:clamp(26px,3vw,40px);line-height:1.1}
+.cal-h h1 em{font-style:normal;color:var(--teal-hi)}
+.cal-h .hj{color:var(--gold);font-weight:700;font-size:15px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--mute)}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend i{width:11px;height:11px;border-radius:4px}
+.dow,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.dow span{text-align:center;font-family:var(--display);font-weight:700;font-size:13px;color:var(--mute);padding:4px 0}
+.dow span.we{color:var(--dim)}
+.day{position:relative;min-height:112px;display:flex;flex-direction:column;gap:3px;text-align:start;padding:7px 8px;border-radius:12px;border:1px solid var(--edge);background:rgba(255,255,255,.025);overflow:hidden;color:var(--ink);transition:border-color .2s,transform .2s}
+.day:hover{border-color:var(--edge-hi);transform:translateY(-1px)}
+.day.other{opacity:.32}
+.day.we{background:transparent;border-style:dashed}
+.day.today{border-color:var(--teal-hi);box-shadow:0 0 0 1px var(--teal-hi),0 0 24px -8px var(--teal);background:rgba(38,184,176,.1)}
+.day.sel{outline:2px solid var(--ink);outline-offset:1px}
+.day.t-exam{background:linear-gradient(160deg,rgba(255,212,59,.22),rgba(255,212,59,.06));border-color:rgba(255,212,59,.6)}
+.day.t-holiday{background:repeating-linear-gradient(135deg,rgba(255,122,168,.14) 0 8px,rgba(255,122,168,.04) 8px 16px);border-color:rgba(255,122,168,.5)}
+.day.t-project{background:linear-gradient(160deg,rgba(166,107,255,.28),rgba(166,107,255,.08));border-color:rgba(166,107,255,.6)}
+.d-top{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.d-n{font-family:var(--display);font-weight:800;font-size:16px;line-height:1}
+.d-h{font-family:var(--display);font-size:11px;color:var(--gold);font-weight:600}
+.day.today .d-n{color:var(--teal-hi)}
+.chip{display:block;font-family:var(--display);font-weight:700;font-size:11px;line-height:1.3;padding:2px 6px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-inline-start:3px solid var(--c);background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--ink)}
+.chip.occ{border:none;background:var(--occ);color:#04210F}
+.more{font-size:11px;color:var(--mute);font-weight:700}
+
+/* year view */
+.year{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.mini{padding:12px;border-radius:16px;border:1px solid var(--edge);background:rgba(255,255,255,.025);text-align:start;color:var(--ink)}
+.mini:hover{border-color:var(--edge-hi)}
+.mini h3{margin:0 0 2px;font-family:var(--display);font-weight:800;font-size:16px}
+.mini .hj{display:block;color:var(--gold);font-size:11px;margin-bottom:6px}
+.mg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;font-family:var(--display);font-size:11px;text-align:center}
+.mg span{padding:3px 0;border-radius:5px;color:var(--mute)}
+.mg span.h{color:var(--dim);font-weight:700}
+.mg span.d{color:var(--ink)}
+.mg span.t-exam{background:var(--exam);color:#2A2000}
+.mg span.t-holiday{background:var(--hol);color:#33081A}
+.mg span.t-project{background:var(--proj);color:#fff}
+.mg span.t-occ{background:var(--occ);color:#04210F}
+.mg span.t-any{box-shadow:inset 0 -2px 0 var(--teal-hi)}
+.mg span.today{outline:2px solid var(--teal-hi)}
+
+/* side rail */
+.side{display:flex;flex-direction:column;gap:16px}
+.card{padding:16px}
+.card h2{margin:0 0 10px;font-family:var(--display);font-weight:800;font-size:16px;display:flex;align-items:center;gap:8px}
+.card h2 svg{width:18px;color:var(--teal-hi)}
+.sd-date{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.sd-date .num{font-weight:900;font-size:46px;line-height:1;color:var(--teal-hi)}
+.sd-date b{display:block;font-family:var(--display);font-size:17px}
+.sd-date span{display:block;color:var(--mute);font-size:13px}
+.sd-date .hj{color:var(--gold);font-weight:600}
+.ev{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid var(--edge);border-inline-start:4px solid var(--c);margin-bottom:8px}
+.ev b{font-family:var(--display);font-weight:700;font-size:15px;line-height:1.35}
+.ev small{color:var(--mute);font-size:12px}
+.ev .tp{font-size:11px;font-weight:800;color:var(--c)}
+.empty{color:var(--mute);font-size:13px;margin:0}
+.up{display:flex;flex-direction:column;gap:6px}
+.up button{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;text-align:start;padding:8px 10px;border-radius:10px;border:1px solid var(--edge);background:rgba(255,255,255,.03)}
+.up button:hover{border-color:var(--edge-hi)}
+.up .dt{font-family:var(--display);font-weight:800;font-size:12px;color:var(--c);white-space:nowrap}
+.up .tt{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* focus timer */
+.timer{display:flex;flex-direction:column;align-items:center;gap:12px}
+.t-modes{display:flex;gap:6px}
+.t-modes button{border:1px solid var(--edge);background:transparent;border-radius:99px;padding:5px 12px;font-size:13px;font-weight:700;color:var(--mute)}
+.t-modes button.on{background:var(--teal-soft);border-color:var(--teal);color:var(--teal-hi)}
+.ring{position:relative;width:200px;aspect-ratio:1}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .tr{fill:none;stroke:rgba(255,255,255,.07)}
+.ring .pg{fill:none;stroke:var(--teal-hi);stroke-linecap:round;transition:stroke-dashoffset .9s linear;filter:drop-shadow(0 0 8px var(--teal))}
+.timer.brk .ring .pg{stroke:var(--gold);filter:drop-shadow(0 0 8px var(--gold))}
+.ring-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-in .num{font-weight:900;font-size:46px;line-height:1}
+.ring-in span{color:var(--mute);font-size:13px;margin-top:4px}
+.t-ctl{display:flex;gap:8px}
+.t-ctl .btn{padding:9px 18px}
+.t-stats{font-size:13px;color:var(--mute)}
+.t-stats b{color:var(--teal-hi);font-family:var(--display)}
+
+/* guide + toast + overlay */
+.guide{padding:16px 18px;display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;border-color:rgba(95,224,214,.4)}
+.guide .gi{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal-hi)}
+.guide .gi svg{width:24px}
+.guide h3{margin:0 0 4px;font-family:var(--display);font-size:16px}
+.guide p{margin:0;color:var(--mute);font-size:13px}
+.guide code{font-family:var(--display);color:var(--teal-hi);background:var(--teal-soft);border-radius:6px;padding:1px 6px;font-size:12px}
+.toast{position:fixed;z-index:30;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);transform:translate(-50%,30px);opacity:0;transition:.3s;background:var(--panel-hi);border:1px solid var(--edge-hi);border-radius:14px;padding:10px 18px;font-weight:700;max-width:calc(100% - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.err{border-color:var(--hol);color:var(--hol)}
+.overlay{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:rgba(3,8,16,.8);backdrop-filter:blur(6px)}
+.overlay div{padding:24px 30px;border-radius:18px;background:var(--panel);border:1px solid var(--edge-hi);text-align:center;font-family:var(--display);font-weight:700}
+.overlay progress{display:block;width:240px;margin-top:12px;accent-color:var(--teal)}
+footer{text-align:center;color:var(--dim);font-size:12px}
+
+/* PDF page (rendered off-screen, light print style) */
+#pdfStage{position:fixed;left:-20000px;top:0;width:1123px;height:794px;background:#fff;color:#0B1526;font-family:var(--body);padding:34px 40px;display:flex;flex-direction:column;gap:12px;direction:rtl}
+#pdfStage .ph{display:flex;justify-content:space-between;align-items:flex-end}
+#pdfStage .ph h1{margin:0;font-family:var(--display);font-weight:900;font-size:38px;color:#0B1526}
+#pdfStage .ph h1 em{font-style:normal;color:#1A9C95}
+#pdfStage .ph .hj{color:#B8860B;font-weight:700;font-size:16px;margin-top:4px}
+#pdfStage .ph .bd{text-align:left;font-family:var(--display);font-weight:800;color:#1A9C95;font-size:15px}
+#pdfStage .ph .bd small{display:block;color:#7A8AA0;font-weight:600;font-size:11px}
+#pdfStage .pdow,#pdfStage .pgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+#pdfStage .pdow span{text-align:center;font-family:var(--display);font-weight:800;font-size:13px;color:#fff;background:#1A9C95;border-radius:6px;padding:5px 0}
+#pdfStage .pgrid{flex:1;grid-auto-rows:1fr}
+#pdfStage .pc{border:1px solid #D5DEE8;border-radius:8px;padding:5px 7px;display:flex;flex-direction:column;gap:2px;overflow:hidden;background:#fff}
+#pdfStage .pc.other{background:#F4F6F9;color:#B5BFCC}
+#pdfStage .pc.we{background:#F7F9FB}
+#pdfStage .pc.t-exam{background:#FFF6CC;border-color:#F0C419}
+#pdfStage .pc.t-holiday{background:#FFE6EF;border-color:#F28AB0}
+#pdfStage .pc.t-project{background:#EFE6FF;border-color:#A66BFF}
+#pdfStage .pt{display:flex;justify-content:space-between;align-items:baseline}
+#pdfStage .pt b{font-family:var(--display);font-size:16px}
+#pdfStage .pt span{font-family:var(--display);font-size:11px;color:#B8860B;font-weight:700}
+#pdfStage .pe{font-family:var(--display);font-size:10.5px;font-weight:700;line-height:1.3;padding:1px 4px;border-radius:4px;background:#EEF3F8;border-inline-start:3px solid var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pdfStage .pe.occ{background:#D8F7E5;border-inline-start-color:#22A35A}
+#pdfStage .pf{display:flex;justify-content:space-between;font-size:11px;color:#7A8AA0}
+#pdfStage .pf .lg{display:flex;gap:12px}
+#pdfStage .pf .lg span{display:flex;align-items:center;gap:4px}
+#pdfStage .pf .lg i{width:10px;height:10px;border-radius:3px}
+
+@media (max-width:1050px){
+  .main{grid-template-columns:1fr}
+  .side{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+}
+@media (max-width:640px){
+  .day{min-height:74px;padding:5px}
+  .chip{font-size:0;height:6px;padding:0;border:none;background:var(--c);border-radius:3px}
+  .chip.occ{background:var(--occ)}
+  .d-n{font-size:14px}
+  .d-h{font-size:9px}
+  .dow span{font-size:11px}
+  .grid,.dow{gap:4px}
+  .btn{padding:9px 12px;font-size:13px}
+  .today{margin-inline-start:0;text-align:start;width:100%}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="topline"></div>
+<div class="wrap">
+  <header class="hdr">
+    <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M12 14h2M8 17.5h2M12 17.5h2"/></svg></span>
+    <div class="brand"><b>التقويم الذكي 2027</b><span>SMART CALENDAR</span></div>
+    <div class="today"><b id="tdG">—</b><span id="tdH">—</span></div>
+  </header>
+
+  <div class="panel guide" id="guide">
+    <span class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13l3 3 5-6"/></svg></span>
+    <div>
+      <h3>ارفع ملف Excel ويتضبط تقويمك لحاله</h3>
+      <p>الملف يحتاج عمود <code>التاريخ</code> وعمود <code>العنوان</code>، واختياري: <code>النوع</code> (محاضرة، اختبار، إجازة، مشروع، تسليم، فعالية)، <code>إلى</code> لتاريخ النهاية، <code>الوقت</code>، <code>ملاحظات</code>. يقبل الأعمدة بالإنجليزي بعد (Date, Title, Type…). ما تعرف من وين تبدأ؟ حمّل النموذج وعبّيه.</p>
+    </div>
+  </div>
+
+  <div class="bar">
+    <label class="btn primary" for="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>رفع ملف Excel<input type="file" id="file" accept=".xlsx,.xls,.csv"></label>
+    <button class="btn" id="tpl" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h8"/></svg>نموذج Excel</button>
+    <button class="btn" id="pdf" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg>تحميل PDF</button>
+    <button class="btn ghost danger" id="clear" type="button" hidden>مسح البيانات</button>
+    <span class="status" id="status"></span>
+    <span class="spacer"></span>
+    <div class="seg"><button type="button" id="vMonth" class="on">شهر</button><button type="button" id="vYear">السنة</button></div>
+    <div class="nav">
+      <button class="ib" id="prev" type="button" aria-label="الشهر السابق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button class="btn ghost" id="todayBtn" type="button" style="padding:7px 14px;border:none">اليوم</button>
+      <button class="ib" id="next" type="button" aria-label="الشهر التالي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+    </div>
+  </div>
+
+  <div class="months" id="months"></div>
+
+  <div class="main">
+    <section class="panel cal">
+      <div class="cal-h">
+        <div><h1 id="title"></h1><div class="hj" id="titleHj"></div></div>
+        <div class="legend">
+          <span><i style="background:var(--lec)"></i>محاضرة</span><span><i style="background:var(--exam)"></i>اختبار</span><span><i style="background:var(--hol)"></i>إجازة</span>
+          <span><i style="background:var(--proj)"></i>مشروع</span><span><i style="background:var(--dead)"></i>تسليم</span><span><i style="background:var(--occ)"></i>مناسبة</span>
+        </div>
+      </div>
+      <div id="monthView"><div class="dow" id="dow"></div><div class="grid" id="grid" style="margin-top:6px"></div></div>
+      <div id="yearView" class="year" hidden></div>
+    </section>
+
+    <aside class="side">
+      <div class="panel card" id="dayCard"></div>
+      <div class="panel card">
+        <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg>القادم</h2>
+        <div class="up" id="upcoming"></div>
+      </div>
+      <div class="panel card">
+        <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>مؤقت التركيز</h2>
+        <div class="timer" id="timer">
+          <div class="t-modes"><button type="button" class="on" data-m="25">تركيز 25</button><button type="button" data-m="5">استراحة 5</button><button type="button" data-m="15">استراحة 15</button></div>
+          <div class="ring">
+            <svg viewBox="0 0 120 120"><circle class="tr" cx="60" cy="60" r="52" stroke-width="9"/><circle class="pg" id="tRing" cx="60" cy="60" r="52" stroke-width="9" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg>
+            <div class="ring-in"><b class="num" id="tNum">25:00</b><span id="tLbl">جاهز للتركيز</span></div>
+          </div>
+          <div class="t-ctl"><button class="btn primary" id="tStart" type="button">ابدأ</button><button class="btn" id="tReset" type="button">إعادة</button></div>
+          <div class="t-stats">جلسات التركيز اليوم: <b id="tCount">0</b></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+  <footer>التقويم الذكي · يناير 2027 – يناير 2028 · البيانات تبقى في جهازك</footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="overlay" id="overlay" hidden><div><span id="ovTxt">جاري تجهيز ملف PDF…</span><progress id="ovBar" max="13" value="0"></progress></div></div>
+<div id="pdfStage" aria-hidden="true"></div>
+
+<script>
+/* ---------- constants ---------- */
+const RANGE_START=new Date(2027,0,1), RANGE_END=new Date(2028,0,31);
+const MONTHS=[];for(let m=0;m<13;m++)MONTHS.push(new Date(2027,m,1));
+const MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const DOW=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const TYPES={lecture:['محاضرة','var(--lec)','#5AA9E6'],exam:['اختبار','var(--exam)','#E0B000'],holiday:['إجازة','var(--hol)','#F06292'],project:['مشروع','var(--proj)','#A66BFF'],deadline:['تسليم','var(--dead)','#F2703D'],event:['فعالية','var(--evt)','#1A9C95'],occasion:['مناسبة','var(--occ)','#22A35A']};
+// Islamic occasions (Umm al-Qura) and Saudi national days in the range
+const OCCASIONS=[
+  ['2027-01-05','الإسراء والمعراج'],['2027-01-23','نصف شعبان'],['2027-02-08','بداية رمضان'],['2027-02-22','يوم التأسيس'],
+  ['2027-03-06','ليلة القدر (27 رمضان)'],['2027-03-09','عيد الفطر'],['2027-05-15','يوم عرفة'],['2027-05-16','عيد الأضحى'],
+  ['2027-06-06','رأس السنة الهجرية 1449'],['2027-06-15','عاشوراء'],['2027-08-14','المولد النبوي'],['2027-09-23','اليوم الوطني'],
+  ['2027-12-25','الإسراء والمعراج'],
+];
+
+/* ---------- helpers ---------- */
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const day=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const store={get(k,f){try{const v=localStorage.getItem(k);return v==null?f:JSON.parse(v)}catch(e){return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let hjD,hjM,hjY,hjF;
+try{const loc='ar-SA-u-ca-islamic-umalqura-nu-latn';hjD=new Intl.DateTimeFormat(loc,{day:'numeric'});hjM=new Intl.DateTimeFormat(loc,{month:'long'});hjY=new Intl.DateTimeFormat(loc,{year:'numeric'});hjF=new Intl.DateTimeFormat(loc,{day:'numeric',month:'long',year:'numeric'})}catch(e){}
+const hj=(f,x)=>f?f.format(x):'';
+const hjRange=(a,b)=>{const m1=hj(hjM,a),m2=hj(hjM,b);return m1?`${m1===m2?m1:m1+' – '+m2} ${hj(hjY,b)}`:''};
+const fullG=x=>`${DOW[x.getDay()]} ${x.getDate()} ${MON[x.getMonth()]} ${x.getFullYear()}`;
+function toast(msg,err){const t=$('toast');t.textContent=msg;t.classList.toggle('err',!!err);t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),3800)}
+
+/* ---------- data ---------- */
+let events=store.get('sc27-events',[]);   // {d, end, title, type, time, notes}
+let fileName=store.get('sc27-file','');
+let byDay={};
+function index(){
+  byDay={};
+  const add=(k,e)=>(byDay[k]=byDay[k]||[]).push(e);
+  OCCASIONS.forEach(([d,t])=>add(d,{d,title:t,type:'occasion'}));
+  events.forEach(e=>{
+    if(e.end&&e.end>e.d){for(let x=day(e.d);iso(x)<=e.end;x.setDate(x.getDate()+1))add(iso(x),e)}else add(e.d,e);
+  });
+  const rank={exam:0,holiday:1,project:2,deadline:3,lecture:4,event:5,occasion:6};
+  Object.values(byDay).forEach(a=>a.sort((x,y)=>(rank[x.type]??9)-(rank[y.type]??9)));
+}
+const dayType=k=>{const a=(byDay[k]||[]).filter(e=>e.type!=='occasion');for(const t of ['exam','holiday','project'])if(a.some(e=>e.type===t))return t;return a.length?'any':((byDay[k]||[]).length?'occ':'')};
+
+/* ---------- Excel import ---------- */
+const AR_DIG={'٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9'};
+const norm=v=>String(v??'').replace(/[٠-٩]/g,c=>AR_DIG[c]).trim();
+const H={
+  date:['التاريخ','تاريخ','date','dates','start','start date','من','from','البداية','day'],
+  end:['إلى','الى','حتى','end','end date','to','النهاية'],
+  title:['العنوان','الموضوع','الحدث','المادة','الوصف','title','topic','topics','subject','event','name','session'],
+  type:['النوع','التصنيف','الفئة','type','category','kind'],
+  time:['الوقت','الساعة','time'],
+  notes:['ملاحظات','ملاحظة','المحاضر','المكان','notes','note','instructor','location','details'],
+};
+function detect(row){
+  const m={};if(!row)return m;
+  const cells=row.map(c=>norm(c).toLowerCase().replace(/\s+/g,' ').replace(/[()]/g,'').trim());
+  const used=new Set();
+  // exact names first (in each list's priority order), then partial matches
+  for(const pass of [0,1])for(const k in H){if(m[k]!=null)continue;
+    for(const h of H[k]){const i=cells.findIndex((s,ix)=>s&&!used.has(ix)&&(pass===0?(s===h||s.startsWith(h+' ')||s.endsWith(' '+h)):(h.length>2&&s.includes(h))));if(i>=0){m[k]=i;used.add(i);break}}}
+  return m;
+}
+function toDate(v){
+  if(v==null||v==='')return null;
+  if(typeof v==='number'&&v>20000&&v<80000){const d=new Date(Date.UTC(1899,11,30)+Math.round(v)*864e5);return new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())}
+  if(v instanceof Date&&!isNaN(v))return new Date(v.getFullYear(),v.getMonth(),v.getDate());
+  const s=norm(v);let m;
+  if((m=s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/)))return new Date(+m[1],+m[2]-1,+m[3]);
+  if((m=s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/)))return new Date(+m[3],+m[2]-1,+m[1]); // day/month/year
+  const t=Date.parse(s);if(!isNaN(t)){const d=new Date(t);return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
+  return null;
+}
+function toType(v,title){
+  const s=(norm(v)+' '+norm(title)).toLowerCase();
+  if(/اختبار|امتحان|exam|quiz|test|midterm|final|ميد/.test(s))return 'exam';
+  if(/إجازة|اجازة|عطلة|holiday|vacation|break|off/.test(s))return 'holiday';
+  if(/مشروع|project|presentation|عرض|capstone/.test(s))return 'project';
+  if(/تسليم|deadline|due|submit/.test(s))return 'deadline';
+  if(/محاضرة|درس|lecture|session|class|lesson/.test(s))return 'lecture';
+  return norm(v)?'event':'lecture';
+}
+function parseWorkbook(wb){
+  const out=[];
+  wb.SheetNames.forEach(name=>{
+    const rows=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,raw:true,defval:null});
+    let hi=-1,map=null;
+    for(let i=0;i<Math.min(rows.length,25);i++){const m=detect(rows[i]);if(m.date!=null&&m.title!=null){hi=i;map=m;break}}
+    if(hi<0)return;
+    for(let i=hi+1;i<rows.length;i++){
+      const r=rows[i]||[];const d=toDate(r[map.date]);const title=norm(r[map.title]);if(!d||!title)continue;
+      const e=map.end!=null?toDate(r[map.end]):null;
+      const tv=map.type!=null?r[map.type]:'';
+      const tm=map.time!=null?r[map.time]:'';
+      out.push({d:iso(d),end:e&&e>d?iso(e):null,title,type:toType(tv,title),time:typeof tm==='number'&&tm<1?`${pad(Math.floor(tm*24))}:${pad(Math.round(tm*1440)%60)}`:norm(tm),notes:map.notes!=null?norm(r[map.notes]):''});
+    }
+  });
+  return out;
+}
+$('file').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;
+  if(typeof XLSX==='undefined'){toast('تعذّر تحميل قارئ Excel، تأكد من الاتصال بالإنترنت',true);return}
+  try{
+    const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:false});
+    const list=parseWorkbook(wb);
+    if(!list.length){toast('ما لقيت أعمدة التاريخ والعنوان في الملف. جرّب النموذج.',true);return}
+    const inRange=list.filter(x=>x.d<=iso(RANGE_END)&&(x.end||x.d)>=iso(RANGE_START));
+    events=list;fileName=f.name;store.set('sc27-events',events);store.set('sc27-file',fileName);
+    index();
+    const first=inRange[0]||list[0];const fd=day(first.d);
+    if(fd>=RANGE_START&&fd<=RANGE_END){cur=new Date(fd.getFullYear(),fd.getMonth(),1);sel=first.d}
+    render();
+    toast(`تم! أضفت ${list.length} موعد من «${f.name}»`+(list.length-inRange.length?` · ${list.length-inRange.length} خارج 2027`:''));
+  }catch(err){console.error(err);toast('ما قدرت أقرأ الملف. تأكد إنه Excel أو CSV.',true)}
+  e.target.value='';
+});
+$('tpl').addEventListener('click',()=>{
+  if(typeof XLSX==='undefined'){toast('تعذّر تحميل أداة Excel',true);return}
+  const rows=[['التاريخ','إلى (اختياري)','العنوان','النوع','الوقت','ملاحظات'],
+    ['2027-01-03','','محاضرة مقدمة في الذكاء الاصطناعي','محاضرة','08:00','القاعة 1'],
+    ['2027-01-06','','الاختبار النصفي','اختبار','13:00 – 14:00',''],
+    ['2027-01-10','2027-01-14','إجازة منتصف الفصل','إجازة','',''],
+    ['2027-01-21','','عرض المشروع الأول','مشروع','10:00','الفريق أ'],
+    ['2027-01-28','','تسليم التقرير','تسليم','23:59','عبر الإيميل']];
+  const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:12},{wch:14},{wch:34},{wch:10},{wch:14},{wch:18}];
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'التقويم');XLSX.writeFile(wb,'smart-calendar-template.xlsx');
+});
+$('clear').addEventListener('click',()=>{
+  const b=$('clear');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='متأكد؟ اضغط للمسح';setTimeout(()=>{delete b.dataset.sure;b.textContent='مسح البيانات'},4000);return}
+  events=[];fileName='';store.set('sc27-events',[]);store.set('sc27-file','');delete b.dataset.sure;b.textContent='مسح البيانات';index();render();toast('مسحت بيانات الملف');
+});
+
+/* ---------- views ---------- */
+const now=new Date();
+let cur=new Date(Math.min(Math.max(new Date(now.getFullYear(),now.getMonth(),1),RANGE_START),MONTHS[12]));
+let sel=iso(now)>=iso(RANGE_START)&&iso(now)<=iso(RANGE_END)?iso(now):iso(RANGE_START);
+let view='month';
+function cells(m){const s=new Date(m.getFullYear(),m.getMonth(),1);s.setDate(1-s.getDay());const last=new Date(m.getFullYear(),m.getMonth()+1,0);const a=[];for(const x=new Date(s);x<=last||x.getDay()!==0;x.setDate(x.getDate()+1))a.push(new Date(x));return a}
+function chips(list,max){const v=list.slice(0,max).map(e=>`<span class="chip${e.type==='occasion'?' occ':''}" style="--c:${TYPES[e.type][1]}">${esc(e.title)}</span>`).join('');return v+(list.length>max?`<span class="more">+${list.length-max}</span>`:'')}
+function renderMonth(){
+  const m=cur.getMonth(),y=cur.getFullYear(),last=new Date(y,m+1,0),t=iso(now);
+  $('title').innerHTML=`${MON[m]} <em>${y}</em>`;$('titleHj').textContent=hjRange(cur,last);
+  $('dow').innerHTML=DOW.map((d,i)=>`<span class="${i>4?'we':''}">${d}</span>`).join('');
+  $('grid').innerHTML=cells(cur).map(x=>{const k=iso(x),list=byDay[k]||[],tp=dayType(k);
+    const cls=['day',x.getMonth()!==m?'other':'',x.getDay()>4?'we':'',k===t?'today':'',k===sel?'sel':'',['exam','holiday','project'].includes(tp)?'t-'+tp:''].filter(Boolean).join(' ');
+    return `<button type="button" class="${cls}" data-d="${k}"><span class="d-top"><span class="d-n">${x.getDate()}</span><span class="d-h">${hj(hjD,x)}</span></span>${chips(list,3)}</button>`}).join('');
+}
+function renderYear(){
+  const t=iso(now);
+  $('yearView').innerHTML=MONTHS.map(mm=>{const last=new Date(mm.getFullYear(),mm.getMonth()+1,0);
+    const g=cells(mm).map(x=>{const k=iso(x);if(x.getMonth()!==mm.getMonth())return '<span></span>';const tp=dayType(k);return `<span class="d${tp?' t-'+tp:''}${k===t?' today':''}">${x.getDate()}</span>`}).join('');
+    return `<button type="button" class="mini" data-m="${iso(mm)}"><h3>${MON[mm.getMonth()]} ${mm.getFullYear()}</h3><span class="hj">${hjRange(mm,last)}</span><div class="mg">${['ح','ن','ث','ر','خ','ج','س'].map(h=>`<span class="h">${h}</span>`).join('')}${g}</div></button>`}).join('');
+}
+function renderStrip(){
+  const km=iso(cur).slice(0,7),nm=iso(now).slice(0,7);
+  $('months').innerHTML=MONTHS.map(mm=>{const k=iso(mm).slice(0,7);const types=new Set(Object.keys(byDay).filter(d=>d.startsWith(k)).map(dayType));
+    const dots=[['exam','var(--exam)'],['holiday','var(--hol)'],['project','var(--proj)'],['occ','var(--occ)']].filter(([t])=>types.has(t)).map(([,c])=>`<i style="background:${c}"></i>`).join('');
+    return `<button type="button" class="cm${k===km?' sel':''}${k===nm?' now':''}" data-m="${iso(mm)}"><b>${MON[mm.getMonth()]}</b><span class="num">${mm.getFullYear()}</span><span class="dots">${dots}</span></button>`}).join('');
+  try{$('months').querySelector('.cm.sel').scrollIntoView({block:'nearest',inline:'center'})}catch(e){}
+}
+function renderDay(){
+  const x=day(sel),list=byDay[sel]||[];
+  let h=`<div class="sd-date"><span class="num">${x.getDate()}</span><div><b>${DOW[x.getDay()]}</b><span>${MON[x.getMonth()]} ${x.getFullYear()}</span><span class="hj">${hj(hjF,x)}</span></div></div>`;
+  h+=list.length?list.map(e=>`<div class="ev" style="--c:${TYPES[e.type][1]}"><span class="tp">${TYPES[e.type][0]}</span><b>${esc(e.title)}</b>${e.time||e.notes||e.end?`<small>${[e.time,e.notes,e.end?`حتى ${day(e.end).getDate()} ${MON[day(e.end).getMonth()]}`:''].filter(Boolean).map(esc).join(' · ')}</small>`:''}</div>`).join(''):`<p class="empty">${x.getDay()>4?'عطلة نهاية الأسبوع.':'ما فيه مواعيد في هذا اليوم.'}</p>`;
+  $('dayCard').innerHTML=h;
+}
+function renderUpcoming(){
+  const t=iso(now)<iso(RANGE_START)?iso(RANGE_START):iso(now);
+  const keys=Object.keys(byDay).filter(k=>k>=t).sort().slice(0,40);const out=[];const seen=new Set();
+  for(const k of keys){for(const e of byDay[k]){const id=e.title+e.d;if(seen.has(id))continue;seen.add(id);out.push([k,e]);if(out.length>=6)break}if(out.length>=6)break}
+  $('upcoming').innerHTML=out.length?out.map(([k,e])=>{const x=day(k);return `<button type="button" data-d="${k}" style="--c:${TYPES[e.type][1]}"><span class="dt">${x.getDate()} ${MON[x.getMonth()]}</span><span class="tt">${esc(e.title)}</span></button>`}).join(''):'<p class="empty">ما فيه مواعيد قادمة.</p>';
+}
+function render(){
+  $('monthView').hidden=view!=='month';$('yearView').hidden=view!=='year';
+  $('vMonth').classList.toggle('on',view==='month');$('vYear').classList.toggle('on',view==='year');
+  view==='month'?renderMonth():renderYear();renderStrip();renderDay();renderUpcoming();
+  const n=events.length;$('status').innerHTML=n?`<b>${n}</b> موعد من «${esc(fileName)}»`:'ما فيه ملف مرفوع بعد · تشوف المناسبات فقط';
+  $('clear').hidden=!n;$('guide').hidden=!!n;
+  $('tdG').textContent=fullG(now);$('tdH').textContent=hj(hjF,now);
+}
+function go(m){if(m<MONTHS[0])m=MONTHS[0];if(m>MONTHS[12])m=MONTHS[12];cur=m;const k=iso(cur).slice(0,7);if(!sel.startsWith(k))sel=iso(now).startsWith(k)?iso(now):iso(cur);render()}
+$('prev').addEventListener('click',()=>go(new Date(cur.getFullYear(),cur.getMonth()-1,1)));
+$('next').addEventListener('click',()=>go(new Date(cur.getFullYear(),cur.getMonth()+1,1)));
+$('todayBtn').addEventListener('click',()=>{view='month';sel=iso(now);go(new Date(now.getFullYear(),now.getMonth(),1))});
+$('vMonth').addEventListener('click',()=>{view='month';render()});
+$('vYear').addEventListener('click',()=>{view='year';render()});
+document.addEventListener('click',e=>{
+  const m=e.target.closest('[data-m]');if(m&&!m.closest('.t-modes')){view='month';go(day(m.dataset.m));return}
+  const d=e.target.closest('[data-d]');if(d){sel=d.dataset.d;const x=day(sel);if(x.getMonth()!==cur.getMonth()||view==='year'){view='month';go(new Date(x.getFullYear(),x.getMonth(),1))}else render()}
+});
+document.addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e.key==='ArrowLeft')$('next').click();else if(e.key==='ArrowRight')$('prev').click()});
+
+/* ---------- PDF ---------- */
+function pdfPage(mm){
+  const m=mm.getMonth(),y=mm.getFullYear(),last=new Date(y,m+1,0);
+  const g=cells(mm).map(x=>{const k=iso(x),list=x.getMonth()===m?(byDay[k]||[]):[],tp=dayType(k);
+    const cls=['pc',x.getMonth()!==m?'other':'',x.getDay()>4?'we':'',x.getMonth()===m&&['exam','holiday','project'].includes(tp)?'t-'+tp:''].filter(Boolean).join(' ');
+    return `<div class="${cls}"><div class="pt"><b>${x.getDate()}</b><span>${x.getMonth()===m?hj(hjD,x):''}</span></div>${list.slice(0,3).map(e=>`<div class="pe${e.type==='occasion'?' occ':''}" style="--c:${TYPES[e.type][2]}">${esc(e.title)}</div>`).join('')}${list.length>3?`<div class="pe">+${list.length-3}</div>`:''}</div>`}).join('');
+  return `<div class="ph"><div><h1>${MON[m]} <em>${y}</em></h1><div class="hj">${hjRange(mm,last)}</div></div><div class="bd">التقويم الذكي<small>SMART CALENDAR 2027</small></div></div>
+    <div class="pdow">${DOW.map(d=>`<span>${d}</span>`).join('')}</div><div class="pgrid">${g}</div>
+    <div class="pf"><div class="lg">${['lecture','exam','holiday','project','deadline','occasion'].map(t=>`<span><i style="background:${TYPES[t][2]}"></i>${TYPES[t][0]}</span>`).join('')}</div><span>${fileName?esc(fileName):''}</span></div>`;
+}
+$('pdf').addEventListener('click',async()=>{
+  if(typeof html2canvas==='undefined'||!window.jspdf){toast('تعذّر تحميل أدوات PDF، تأكد من الاتصال بالإنترنت',true);return}
+  const ov=$('overlay'),bar=$('ovBar'),stage=$('pdfStage');ov.hidden=false;bar.value=0;
+  try{
+    await document.fonts.ready;
+    const pdf=new window.jspdf.jsPDF({orientation:'landscape',unit:'pt',format:'a4'});
+    const W=pdf.internal.pageSize.getWidth(),Hh=pdf.internal.pageSize.getHeight();
+    for(let i=0;i<MONTHS.length;i++){
+      stage.innerHTML=pdfPage(MONTHS[i]);
+      const c=await html2canvas(stage,{scale:2,backgroundColor:'#ffffff',logging:false});
+      if(i)pdf.addPage();pdf.addImage(c.toDataURL('image/jpeg',.92),'JPEG',0,0,W,Hh);
+      bar.value=i+1;$('ovTxt').textContent=`جاري تجهيز ملف PDF… ${i+1} / ${MONTHS.length}`;
+    }
+    pdf.save('smart-calendar-2027.pdf');toast('تم تحميل التقويم PDF');
+  }catch(err){console.error(err);toast('صار خطأ أثناء تجهيز PDF',true)}
+  finally{ov.hidden=true;stage.innerHTML=''}
+});
+
+/* ---------- focus timer ---------- */
+const T={mode:25,left:25*60,run:false,id:null,end:0};
+const C=326.7;
+let tCount=store.get('sc27-pomo',{d:'',n:0});if(tCount.d!==iso(now))tCount={d:iso(now),n:0};
+function tDraw(){
+  const m=Math.floor(T.left/60),s=T.left%60;$('tNum').textContent=`${pad(m)}:${pad(s)}`;
+  $('tRing').style.strokeDashoffset=(C*(1-T.left/(T.mode*60))).toFixed(1);
+  $('tLbl').textContent=T.run?(T.mode===25?'ركّز… أنت قدها':'استراحة، خذ نفس'):(T.left===T.mode*60?(T.mode===25?'جاهز للتركيز':'جاهز للاستراحة'):'متوقف مؤقتًا');
+  $('tStart').textContent=T.run?'إيقاف مؤقت':(T.left===T.mode*60?'ابدأ':'كمّل');
+  $('timer').classList.toggle('brk',T.mode!==25);$('tCount').textContent=tCount.n;
+  document.title=T.run?`${pad(m)}:${pad(s)} · التقويم الذكي`:'التقويم الذكي 2027';
+}
+function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)();[0,.35,.7].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.0001,a.currentTime+t);g.gain.exponentialRampToValueAtTime(.3,a.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+t+.3);o.start(a.currentTime+t);o.stop(a.currentTime+t+.32)})}catch(e){}}
+function tTick(){T.left=Math.max(0,Math.round((T.end-Date.now())/1000));if(T.left<=0){clearInterval(T.id);T.run=false;beep();
+  if(T.mode===25){tCount.n++;store.set('sc27-pomo',tCount);toast('أحسنت! خلصت جلسة تركيز، خذ استراحة 5 دقائق');tSet(5)}else{toast('انتهت الاستراحة، يلا نركّز');tSet(25)}}tDraw()}
+function tSet(m){clearInterval(T.id);T.mode=m;T.left=m*60;T.run=false;document.querySelectorAll('.t-modes button').forEach(b=>b.classList.toggle('on',+b.dataset.m===m));tDraw()}
+$('tStart').addEventListener('click',()=>{if(T.run){clearInterval(T.id);T.run=false}else{T.end=Date.now()+T.left*1000;T.run=true;T.id=setInterval(tTick,500)}tDraw()});
+$('tReset').addEventListener('click',()=>tSet(T.mode));
+document.querySelectorAll('.t-modes button').forEach(b=>b.addEventListener('click',()=>tSet(+b.dataset.m)));
+
+index();render();tDraw();
+</script>
+</body>
+</html>
