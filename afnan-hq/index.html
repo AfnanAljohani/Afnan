@@ -212,6 +212,11 @@ textarea.note{width:100%;min-height:96px;resize:vertical;line-height:1.8}
 .progress{height:8px;border-radius:9px;background:color-mix(in srgb,var(--bg) 50%,transparent);overflow:hidden;margin-top:10px}
 .progress i{display:block;height:100%;background:linear-gradient(90deg,var(--rose2),var(--rose));border-radius:9px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
 
+/* smart calendar embed */
+.smart{padding:14px;min-width:0;max-width:100%;overflow:hidden}
+.smart-wrap{border-radius:16px;overflow:hidden;border:1px solid var(--edge);background:#081426;height:calc(100vh - 210px);min-height:560px}
+.smart-wrap iframe{width:100%;height:100%;border:0;display:block}
+@media (max-width:640px){.smart{padding:10px}.smart .card-h{flex-wrap:wrap}.smart-wrap{height:calc(100vh - 190px);border-radius:12px}}
 /* dialog */
 dialog{border:1px solid var(--edge-hi);border-radius:24px;padding:0;background:var(--bg2);color:var(--ink);width:min(520px,calc(100% - 24px));box-shadow:0 40px 80px -30px rgba(0,0,0,.8)}
 dialog::backdrop{background:rgba(10,4,12,.6);backdrop-filter:blur(6px)}
@@ -405,7 +410,7 @@ const ico=(k,extra='')=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentCol
 
 /* ---------- navigation ---------- */
 const GROUPS=[
- ['plan','التخطيط',[['today','اليوم','today'],['week','المخطط الأسبوعي','week'],['month','التقويم الشهري','month'],['year','نظرة على 2027','year',1]]],
+ ['plan','التخطيط',[['today','اليوم','today'],['week','المخطط الأسبوعي','week'],['month','التقويم الشهري','month'],['smart','التقويم الذكي','cal'],['year','نظرة على 2027','year',1]]],
  ['do','الإنجاز',[['tasks','المهام','tasks'],['focus','مؤقت التركيز','focus',1],['goals','الأهداف والنمو','goals',1]]],
  ['career','الدراسة والمسيرة',[['studies','الدراسة','study',1],['career','الوظائف والهاكاثونات','career',1],['athar','محتوى أثر','athar',1]]],
  ['life','الحياة',[['money','المالية','money',1],['life','أسلوب الحياة','life',1]]],
@@ -500,6 +505,9 @@ V.month=()=>{
 };
 const hjRange=(a,b)=>{try{const f=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn',{month:'long'}),y=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn',{year:'numeric'});const m1=f.format(a),m2=f.format(b);return `${m1===m2?m1:m1+' – '+m2} ${y.format(b)}`}catch(e){return ''}};
 let tf={st:'all',cat:'',pri:'',q:''};
+V.smart=()=>`<section class="card smart"><div class="card-h"><h2>التقويم الذكي <small>Smart Calendar 2027</small></h2><a class="btn sm" href="https://smart-calendar-2027.vercel.app" target="_blank" rel="noopener">افتحيه في صفحة كاملة ↗</a></div>
+  <div class="smart-wrap"><iframe src="https://smart-calendar-2027.vercel.app" title="التقويم الذكي 2027" loading="lazy" allow="clipboard-write" referrerpolicy="no-referrer"></iframe></div>
+  <p class="due" style="margin:10px 4px 0">ملف Excel، والمنظّم، ومؤقت التركيز، وتحميل PDF: كلها شغالة هنا، وتنحفظ مثل ما هي في الرابط الأصلي.</p></section>`;
 V.tasks=()=>{
   const cnt=k=>k==='all'?S.tasks.length:S.tasks.filter(x=>x.status===k).length;
   let a=S.tasks.filter(x=>(tf.st==='all'||x.status===tf.st)&&(!tf.cat||x.cat===tf.cat)&&(!tf.pri||x.pri===tf.pri)&&(!tf.q||(x.title+' '+(x.notes||'')).toLowerCase().includes(tf.q.toLowerCase())));
