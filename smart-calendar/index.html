@@ -235,6 +235,28 @@ body[data-ct=emerald]{--bg:#05120D;--panel:#0C2219;--panel-hi:#123124;--teal:#2F
 body[data-pt=sage]{--bur:#3F5A47;--rose:#8FAF94;--blush:#DCE7DB;--pbg:#D6E2D4;--ink2:#2E3B31;--soft:#7D8C80;--line:#DCE4D8;--paper2:#EDF2EA}
 body[data-pt=lavender]{--bur:#4B3B6E;--rose:#A996CF;--blush:#E6E0F1;--pbg:#DFD8EC;--ink2:#342A4A;--soft:#8A8199;--line:#E3DDEC;--paper2:#F0ECF6}
 body[data-pt=sky]{--bur:#2F4A6B;--rose:#8FB3D9;--blush:#DCE7F2;--pbg:#D5E1EE;--ink2:#23354B;--soft:#7C8A9A;--line:#DCE3EC;--paper2:#ECF1F7}
+body[data-pt=athar]{--paper:#0E1926;--paper2:#13222F;--ink2:#EEF4F5;--soft:#A9BAC2;--line:#22394A;--rose:#F2703A;--bur:#1D8E85;--blush:#0F3A3C;--pbg:#08101B;--plum:#2BB5A9;--sand:#F2703A}
+body[data-pt=athar] .pl h2,body[data-pt=athar] .pl .serif{font-family:"IBM Plex Sans Arabic",var(--display);font-weight:700}
+body[data-pt=athar] .pl .en-i{font-family:"IBM Plex Mono",ui-monospace,monospace;font-style:normal;font-size:.8em;letter-spacing:.12em;color:#F2703A}
+body[data-pt=athar] .pl .eyebrow{font-family:"IBM Plex Mono",ui-monospace,monospace;color:#F2703A}
+body[data-pt=athar] .pl h2{color:#fff}
+body[data-pt=athar] .pl-sheet{background:radial-gradient(ellipse 70% 40% at 100% 0%,rgba(43,181,169,.12),transparent 60%),radial-gradient(ellipse 60% 40% at 0% 100%,rgba(242,112,58,.09),transparent 60%),var(--paper);border:1px solid rgba(43,181,169,.25)}
+body[data-pt=athar] .pl input,body[data-pt=athar] .pl select,body[data-pt=athar] .pl textarea{color:var(--ink2);border-color:var(--line)}
+body[data-pt=athar] .pl ::placeholder{color:#6F8594}
+body[data-pt=athar] .pl .hjr{color:#F2A36F}
+body[data-pt=athar] :is(.blk,.ym,.mcal,.goal,.money-sum div,.ix button,.own){background:#13222F;box-shadow:inset 0 0 0 1px #22394A}
+body[data-pt=athar] :is(.ck,.prog button,.px button,.hb button,.steps button,.mnav button,.cov-go button.l){background:#0B1622}
+body[data-pt=athar] .cov-go button.l{color:#7FE0D6}
+body[data-pt=athar] .mc.we{background:#101E2A}body[data-pt=athar] .mc.o{background:#0B1622;color:#4E6373}
+body[data-pt=athar] .mc.td{background:color-mix(in srgb,var(--c) 22%,#13222F)}
+body[data-pt=athar] .mc .e{background:color-mix(in srgb,var(--ec) 28%,#13222F);color:#EEF4F5}
+body[data-pt=athar] :is(.emp,.x){color:#6F8594}body[data-pt=athar] .stars button{color:#33505F}
+body[data-pt=athar] .cov-art svg>rect:first-child{fill:#103236}
+body[data-pt=athar] .cov-art svg>path:nth-of-type(1){fill:#1D8E85}
+body[data-pt=athar] .cov-art svg>path:nth-of-type(2){fill:#0B1C2C}
+body[data-pt=athar] .cov-art{background:linear-gradient(#123A3C,#0F2730);box-shadow:inset 0 0 0 10px #13222F,0 24px 40px -26px #000}
+body[data-pt=athar] :is(.arch,.mini-art){box-shadow:inset 0 0 0 6px #13222F,0 10px 22px -14px #000}
+body[data-pt=athar] .arch .lbl{background:linear-gradient(transparent,rgba(14,25,38,.9) 40%)}
 body[data-pt=mocha]{--bur:#5A3E2B;--rose:#C29B76;--blush:#EDE2D6;--pbg:#E6D9CA;--ink2:#3F2C20;--soft:#94806F;--line:#E8DCCF;--paper2:#F4ECE2}
 body.plmode{background:radial-gradient(ellipse 60% 50% at 80% 0%,var(--blush),transparent 70%),var(--pbg);color:var(--ink2)}
 body.plmode::before{background-image:linear-gradient(color-mix(in srgb,var(--bur) 6%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--bur) 6%,transparent) 1px,transparent 1px);background-size:28px 28px}
@@ -866,7 +888,7 @@ document.querySelectorAll('.t-modes button').forEach(b=>b.addEventListener('clic
 index();render();tDraw();
 /* ---------- planner (المنظّم): everything is saved in this browser ---------- */
 const PLK='sc27-planner';let PL=store.get(PLK,{});
-PL.L=PL.L||{};PL.T=PL.T||{};PL.R=PL.R||{};PL.M=PL.M||{};PL.owner=PL.owner??'Afnan';
+PL.L=PL.L||{};PL.T=PL.T||{};PL.R=PL.R||{};PL.M=PL.M||{};PL.owner=PL.owner??(/[?&]pt=athar/.test(location.search)?'':'Afnan');
 PL.H=PL.H||{names:['شرب الماء','القراءة','الرياضة','النوم بدري','الأذكار','',''],c:{}};
 const plSave=()=>store.set(PLK,PL);
 const EMB=new URLSearchParams(location.search);const EMBED=EMB.get('embed')==='1';
@@ -990,7 +1012,7 @@ plApp.addEventListener('change',e=>{if(e.target.dataset.hm!=null){PL.hm=e.target
 /* ---------- colour themes ---------- */
 const CT=[['teal','تركوازي','#26B8B0','#0E1B31'],['violet','بنفسجي','#8B7CF6','#17142E'],['ocean','أزرق','#3B9EFF','#0B1C33'],['emerald','زمردي','#2FCB8A','#0C2219'],['ember','عنبري','#F2914A','#21150F']];
 const PT=[['rose','وردي','#6E2F3C','#E8D3D1'],['sage','زيتي','#3F5A47','#D6E2D4'],['lavender','لافندر','#4B3B6E','#DFD8EC'],['sky','سماوي','#2F4A6B','#D5E1EE'],['mocha','موكا','#5A3E2B','#E6D9CA']];
-function applyTheme(){document.body.dataset.ct=store.get('sc27-ct','teal');document.body.dataset.pt=store.get('sc27-pt','rose')}
+function applyTheme(){document.body.dataset.ct=store.get('sc27-ct','teal');document.body.dataset.pt=EMBED&&EMB.get('pt')==='athar'?'athar':store.get('sc27-pt','rose')}
 function drawThemes(){const pl=mode==='pl',list=pl?PT:CT,cur=pl?document.body.dataset.pt:document.body.dataset.ct;
   $('thPop').innerHTML=`<b>${pl?'ألوان المنظّم':'ألوان التقويم'}</b><div class="sw">${list.map(([k,n,a,b])=>`<button type="button" data-theme="${k}" class="${k===cur?'on':''}" aria-pressed="${k===cur}"><i style="--a:${a};--b:${b}"></i>${n}</button>`).join('')}</div>`}
 $('thBtn').addEventListener('click',e=>{e.stopPropagation();const pop=$('thPop'),open=pop.hidden;pop.hidden=!open;$('thBtn').setAttribute('aria-expanded',open);if(open)drawThemes()});
