@@ -214,6 +214,10 @@ textarea.note{width:100%;min-height:96px;resize:vertical;line-height:1.8}
 
 /* smart calendar embed */
 .smart{padding:14px;min-width:0;max-width:100%;overflow:hidden}
+.pl-layer{margin-top:14px;border-radius:24px;overflow:hidden;background:#FBF6F1;box-shadow:var(--shadow);min-width:0}
+.pl-layer iframe{display:block;width:100%;height:760px;border:0}
+.pl-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 16px}
+.pl-bar span{color:var(--mute);font-size:13.5px}
 .smart-wrap{border-radius:16px;overflow:hidden;border:1px solid var(--edge);background:#081426;height:calc(100vh - 210px);min-height:560px}
 .smart-wrap iframe{width:100%;height:100%;border:0;display:block}
 @media (max-width:640px){.smart{padding:10px}.smart .card-h{flex-wrap:wrap}.smart-wrap{height:calc(100vh - 190px);border-radius:12px}}
@@ -449,6 +453,7 @@ dialog{max-height:calc(100vh - 24px);overflow-y:auto}
       <button class="btn pri" type="button" id="addEvBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>موعد</span></button>
     </header>
     <main id="view" tabindex="-1"></main>
+    <div id="plLayer" class="pl-layer" hidden><iframe id="plFrame" title="المنظّم 2027" allow="clipboard-write" referrerpolicy="no-referrer"></iframe></div>
   </div>
 </div>
 
@@ -545,6 +550,7 @@ const GROUPS=[
  ['do','الإنجاز',[['tasks','المهام','tasks'],['focus','مؤقت التركيز','focus'],['goals','الأهداف والنمو','goals']]],
  ['career','الدراسة والمسيرة',[['studies','الدراسة','study'],['career','الوظائف والهاكاثونات','career'],['athar','محتوى أثر','athar']]],
  ['life','الحياة',[['money','المالية','money'],['life','أسلوب الحياة','life']]],
+ ['planner','المنظّم 2027',[['pl-cover','الغلاف','star'],['pl-index','الفهرس','tasks'],['pl-year','نظرة على السنة','year'],['pl-months','أشهر العام','month'],['pl-goals','أهداف ورؤية','goals'],['pl-routine','روتيني اليومي','sun'],['pl-habits','متتبع العادات','check'],['pl-tasks','مهام السنة','tasks'],['pl-dates','تواريخ مهمة','cal'],['pl-money','التخطيط المالي','money'],['pl-growth','تطوير الذات','study'],['pl-extras','أقسام إضافية','life'],['pl-pixels','عامي بالألوان','week'],['pl-review','مراجعة 2027','edit'],['pl-notes','ملاحظات','edit']]],
 ];
 const ROUTES=Object.fromEntries(GROUPS.flatMap(g=>g[2].map(([k,t,i,soon])=>[k,{t,i,soon}])));
 const SOON={
@@ -636,6 +642,19 @@ V.month=()=>{const X=extras();
 };
 const hjRange=(a,b)=>{try{const f=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn',{month:'long'}),y=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn',{year:'numeric'});const m1=f.format(a),m2=f.format(b);return `${m1===m2?m1:m1+' – '+m2} ${y.format(b)}`}catch(e){return ''}};
 let tf={st:'all',cat:'',pri:'',q:''};
+const PL_ORIGIN='https://smart-calendar-2027.vercel.app';
+GROUPS.find(g=>g[0]==='planner')[2].forEach(([k,t])=>{V[k]=()=>`<div class="card pl-bar"><span>${t} · من منظّم «التقويم الذكي 2027»، وبياناتك تنحفظ معه</span><a class="btn sm" href="${PL_ORIGIN}" target="_blank" rel="noopener">افتحيه في صفحة كاملة ↗</a></div>`});
+let plLoaded=false,plPage='';
+const isMon=x=>/^m[0-9]+$/.test(x);
+function plShow(){const on=route.startsWith('pl-');$('#plLayer').hidden=!on;if(!on)return;const pg=route.slice(3),f=$('#plFrame');
+  if(plPage===pg||(pg==='months'&&isMon(plPage)))return;
+  if(!f.getAttribute('src')){f.addEventListener('load',()=>{plLoaded=true},{once:true});f.src=PL_ORIGIN+'/?embed=1&page='+pg}
+  else if(plLoaded)f.contentWindow.postMessage({sc27go:pg},PL_ORIGIN);else f.src=PL_ORIGIN+'/?embed=1&page='+pg}
+window.addEventListener('message',e=>{if(e.origin!==PL_ORIGIN||!e.data||!e.data.sc27)return;const{h,page}=e.data;
+  if(h>0)$('#plFrame').style.height=Math.max(420,Math.min(h,20000))+'px';
+  if(typeof page!=='string'||page===plPage)return;plPage=page;
+  const r='pl-'+(isMon(page)?'months':page);
+  if(ROUTES[r]&&r!==route&&route.startsWith('pl-')){route=r;history.replaceState(null,'','#'+r);$('#title').textContent=ROUTES[r].t;$$('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===r));$('#view').innerHTML=V[r]();scrollTo({top:0,behavior:'smooth'})}});
 V.smart=()=>`<section class="card smart"><div class="card-h"><h2>التقويم الذكي <small>Smart Calendar 2027</small></h2><a class="btn sm" href="https://smart-calendar-2027.vercel.app" target="_blank" rel="noopener">افتحيه في صفحة كاملة ↗</a></div>
   <div class="smart-wrap"><iframe src="https://smart-calendar-2027.vercel.app" title="التقويم الذكي 2027" loading="lazy" allow="clipboard-write" referrerpolicy="no-referrer"></iframe></div>
   <p class="due" style="margin:10px 4px 0">ملف Excel، والمنظّم، ومؤقت التركيز، وتحميل PDF: كلها شغالة هنا، وتنحفظ مثل ما هي في الرابط الأصلي.</p></section>`;
@@ -657,7 +676,7 @@ function render(anim){
   const v=$('#view');v.innerHTML=r.soon?soonView(route):V[route]();
   const td=v.querySelector('.week .day.today');if(td&&innerWidth<=860)td.parentElement.scrollLeft=td.offsetLeft-td.parentElement.offsetLeft-(td.parentElement.clientWidth-td.clientWidth)/2+td.parentElement.scrollLeft*0;
   if(anim){v.classList.remove('rv');[...v.children].forEach((c,i)=>c.style.setProperty('--i',i));void v.offsetWidth;v.classList.add('rv')}else v.classList.remove('rv');
-  updateCounts();
+  updateCounts();plShow();
 }
 function rerender(){const y=scrollY;render(false);scrollTo(0,y)}
 
