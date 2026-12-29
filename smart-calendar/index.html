@@ -579,6 +579,8 @@ body.embed .credit-bar{display:none!important}
     <label class="btn primary" for="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>رفع ملف Excel<input type="file" id="file" accept=".xlsx,.xls,.csv"></label>
     <button class="btn" id="tpl" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h8"/></svg>نموذج Excel</button>
     <button class="btn" id="pdf" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg>تحميل PDF</button>
+    <button class="btn" id="bkExp" type="button" title="حفظ كل بياناتك في ملف"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg>نسخة احتياطية</button>
+    <label class="btn ghost" title="رجّع بياناتك من ملف">استيراد<input type="file" id="bkImp" accept=".json,application/json" hidden></label>
     <button class="btn ghost danger" id="clear" type="button" hidden>مسح البيانات</button>
     <span class="status" id="status"></span>
     <span class="spacer"></span>
@@ -627,7 +629,7 @@ body.embed .credit-bar{display:none!important}
   </div>
   </div>
   <section id="plApp" class="pl" hidden><div class="pl-sheet" id="plPage"></div><nav class="pl-tabs" id="plTabs" aria-label="أقسام المنظّم"></nav></section>
-  <footer>التقويم الذكي · يناير 2027 – يناير 2028 · البيانات تبقى في جهازك</footer>
+  <footer>التقويم الذكي · يناير 2027 – يناير 2028 · 🔒 بياناتك تنحفظ في جهازك فقط، وما نجمع أي معلومات. احفظها بزر «نسخة احتياطية».</footer>
   <footer class="credit-bar" dir="ltr"><a class="cb-li" href="https://www.linkedin.com/in/afnan-aljohani-0b5a70315/" target="_blank" rel="noopener">↗ LinkedIn</a><a class="cb-qr" href="https://www.linkedin.com/in/afnan-aljohani-0b5a70315/" target="_blank" rel="noopener" aria-label="Afnan Aljohani on LinkedIn"><svg aria-hidden="true" shape-rendering="crispEdges" viewBox="0 0 33 33" class="segno"><path class="qrline" stroke="#0a0f2e" d="M0 0.5h7m5 0h2m2 0h6m1 0h1m2 0h7m-33 1h1m5 0h1m3 0h1m1 0h6m6 0h1m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h3m2 0h1m1 0h1m3 0h3m4 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h1m2 0h3m1 0h2m3 0h2m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h3m1 0h1m2 0h1m2 0h2m2 0h2m2 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h11m1 0h2m2 0h1m1 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h1m1 0h1m4 0h1m4 0h3m1 0h1m-25 1h1m1 0h5m3 0h6m1 0h1m4 0h1m1 0h1m1 0h5m-28 1h1m4 0h1m1 0h1m5 0h1m1 0h2m1 0h1m1 0h1m2 0h2m1 0h2m1 0h1m-33 1h1m2 0h1m2 0h1m2 0h1m5 0h2m1 0h1m2 0h2m1 0h1m1 0h1m1 0h1m1 0h1m-29 1h1m1 0h1m2 0h1m6 0h1m1 0h1m1 0h6m4 0h3m1 0h1m-32 1h4m1 0h1m1 0h1m1 0h2m6 0h3m1 0h2m1 0h1m1 0h3m1 0h2m-33 1h1m1 0h1m1 0h1m5 0h2m1 0h7m3 0h2m1 0h1m2 0h1m1 0h2m-32 1h3m2 0h1m1 0h1m4 0h1m3 0h1m2 0h1m1 0h1m2 0h2m1 0h4m-30 1h1m1 0h1m2 0h1m2 0h1m1 0h1m1 0h1m1 0h1m4 0h1m3 0h2m1 0h3m-27 1h3m1 0h5m1 0h1m2 0h1m4 0h4m1 0h2m3 0h1m-33 1h1m2 0h1m1 0h1m2 0h3m1 0h2m3 0h5m1 0h5m1 0h2m1 0h1m-31 1h5m2 0h1m1 0h3m1 0h1m1 0h1m2 0h2m5 0h2m1 0h2m-32 1h2m2 0h1m6 0h2m3 0h3m2 0h3m1 0h1m1 0h5m-32 1h3m1 0h3m1 0h5m3 0h1m2 0h2m3 0h2m1 0h3m-30 1h1m2 0h1m1 0h1m2 0h1m5 0h2m1 0h3m2 0h3m1 0h1m3 0h1m1 0h1m-33 1h1m2 0h1m2 0h4m1 0h1m2 0h3m3 0h1m4 0h1m1 0h5m-32 1h1m3 0h1m3 0h1m1 0h2m1 0h1m1 0h1m3 0h1m1 0h2m1 0h8m-32 1h1m2 0h2m1 0h1m2 0h1m5 0h1m1 0h2m3 0h7m2 0h1m-24 1h1m3 0h3m1 0h1m1 0h4m1 0h2m3 0h1m1 0h1m1 0h1m-33 1h7m4 0h2m2 0h2m1 0h1m3 0h3m1 0h1m1 0h1m1 0h2m-32 1h1m5 0h1m1 0h2m1 0h2m2 0h1m4 0h5m3 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h3m4 0h1m1 0h1m3 0h6m1 0h2m-33 1h1m1 0h3m1 0h1m1 0h4m2 0h4m1 0h1m1 0h3m1 0h1m2 0h2m1 0h2m-33 1h1m1 0h3m1 0h1m1 0h6m3 0h1m3 0h7m2 0h1m-31 1h1m5 0h1m4 0h4m1 0h1m4 0h2m2 0h2m1 0h3m-31 1h7m1 0h1m2 0h4m2 0h1m4 0h3m1 0h2m3 0h1"/></svg></a><div class="cb-t"><small>DESIGNED &amp; DEVELOPED BY</small><b>Afnan Aljohani</b><span>AI &amp; Data Science Engineer</span></div></footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1036,6 +1038,22 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('thPop').hidden)
 applyTheme();
 if(innerWidth>700&&!store.get('sc27-guide-seen',false))$('guide').open=true;
 $('guide').addEventListener('toggle',()=>store.set('sc27-guide-seen',true));
+
+/* ---------- keep data safe: backup file, persistent storage, weekly reminder ---------- */
+try{navigator.storage&&navigator.storage.persisted&&navigator.storage.persisted().then(p=>{if(!p&&navigator.storage.persist)navigator.storage.persist()}).catch(()=>{})}catch(e){}
+function scBackup(){const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('sc27-')&&k!=='sc27-lastbackup'&&k!=='sc27-bkremind')d[k]=localStorage.getItem(k)}
+  const b=new Blob([JSON.stringify({app:'smart-calendar-2027',saved:new Date().toISOString(),data:d},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='smart-calendar-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href);
+  localStorage.setItem('sc27-lastbackup',String(Date.now()));toast('انحفظت النسخة الاحتياطية ✓')}
+$('bkExp').addEventListener('click',scBackup);
+$('bkImp').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const j=JSON.parse(await f.text());if(!j||j.app!=='smart-calendar-2027'||typeof j.data!=='object')throw 0;
+    if(!confirm('بتستبدل بياناتك الحالية بالنسخة الاحتياطية. متأكد؟'))return;
+    Object.keys(localStorage).filter(k=>k.startsWith('sc27-')).forEach(k=>localStorage.removeItem(k));
+    Object.entries(j.data).forEach(([k,v])=>{if(k.startsWith('sc27-')&&typeof v==='string')localStorage.setItem(k,v)});location.reload()}
+  catch(err){toast('الملف مو نسخة احتياطية من التقويم الذكي',1)}});
+if(!EMBED)setTimeout(()=>{const has=(store.get('sc27-events',[])||[]).length||(store.get('sc27-mine',[])||[]).length||Object.keys(store.get('sc27-planner',{})||{}).length>4;if(!has)return;
+  const last=+localStorage.getItem('sc27-lastbackup')||0,td=new Date().toISOString().slice(0,10);if(Date.now()-last<7*864e5||localStorage.getItem('sc27-bkremind')===td)return;
+  localStorage.setItem('sc27-bkremind',td);toast('مرّ أسبوع بدون نسخة احتياطية 💾 من زر «نسخة احتياطية» فوق')},6000);
 setMode(mode);
 if(EMBED){new ResizeObserver(embTell).observe(document.body);addEventListener('load',embTell);
   addEventListener('message',e=>{const d=e.data;if(d&&d.sc27go&&d.sc27go!==plView){plView=String(d.sc27go);plRender();embTell()}})}
