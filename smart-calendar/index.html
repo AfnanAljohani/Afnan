@@ -513,6 +513,13 @@ body.plmode .aurora i:nth-child(2){background:color-mix(in srgb,var(--rose) 35%,
   .today{margin-inline-start:0;text-align:start;width:100%}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* embedded in Afnan's HQ */
+body.embed .topline,body.embed .aurora,body.embed .hdr,body.embed .pl-tabs,body.embed #calApp{display:none!important}
+body.embed .wrap{padding:0;max-width:none}
+body.embed .pl{display:block}
+body.embed .pl-sheet{border-radius:22px;min-height:0;box-shadow:none}
+body.embed::before{display:none}
+body.embed.plmode{background:transparent}
 </style>
 </head>
 <body>
@@ -862,7 +869,10 @@ const PLK='sc27-planner';let PL=store.get(PLK,{});
 PL.L=PL.L||{};PL.T=PL.T||{};PL.R=PL.R||{};PL.M=PL.M||{};PL.owner=PL.owner??'Afnan';
 PL.H=PL.H||{names:['شرب الماء','القراءة','الرياضة','النوم بدري','الأذكار','',''],c:{}};
 const plSave=()=>store.set(PLK,PL);
-let plView=store.get('sc27-plview','cover'),mode=store.get('sc27-mode','cal');
+const EMB=new URLSearchParams(location.search);const EMBED=EMB.get('embed')==='1';
+let plView=EMBED?(EMB.get('page')||'cover'):store.get('sc27-plview','cover'),mode=EMBED?'pl':store.get('sc27-mode','cal');
+if(EMBED)document.body.classList.add('embed');
+const embTell=()=>{if(EMBED&&parent!==window)parent.postMessage({sc27:1,h:document.documentElement.scrollHeight,page:plView},'*')};
 const TODAY=iso(now);
 const PAL=['#6E2F3C','#8E4B57','#B0707A','#C98F94','#9C6B4E','#B98A62','#D8B48E','#A3B396','#7E9A86','#97B4CF','#7F93B5','#E0C27A'];
 const MC=[['#DCE3EE','#7F93B5'],['#F3DADB','#B0707A'],['#E6DDF0','#8E6FA8'],['#E3EDDA','#7E9A86'],['#F6E7C8','#C99A4E'],['#DCEBF3','#6E9CC0'],['#F7DDD3','#D27A63'],['#D9E8EC','#5F8F9C'],['#F1E4CF','#9C7A4E'],['#F2E1D3','#B0704E'],['#E3E6EA','#7C8794'],['#E2DCEB','#5E5A8A']];
@@ -951,12 +961,12 @@ function plRender(keepFocus){
   if(keepFocus){const el=document.querySelector(keepFocus);if(el)el.focus()}
   document.title=ownerName()?`منظّم ${ownerName()} 2027`:'التقويم الذكي 2027';
 }
-function setMode(m){mode=m;if($('thPop')&&!$('thPop').hidden)drawThemes();store.set('sc27-mode',m);$('calApp').hidden=m!=='cal';$('plApp').hidden=m!=='pl';document.body.classList.toggle('plmode',m==='pl');$('mCal').classList.toggle('on',m==='cal');$('mPl').classList.toggle('on',m==='pl');if(m==='pl')plRender();else render()}
+function setMode(m){mode=m;if($('thPop')&&!$('thPop').hidden)drawThemes();if(!EMBED)store.set('sc27-mode',m);$('calApp').hidden=m!=='cal';$('plApp').hidden=m!=='pl';document.body.classList.toggle('plmode',m==='pl');$('mCal').classList.toggle('on',m==='cal');$('mPl').classList.toggle('on',m==='pl');if(m==='pl')plRender();else render()}
 $('mCal').addEventListener('click',()=>setMode('cal'));$('mPl').addEventListener('click',()=>setMode('pl'));
 const plApp=$('plApp');
 plApp.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.tab){plView=d.tab;store.set('sc27-plview',plView);plRender();window.scrollTo({top:0,behavior:'smooth'});return}
+  if(d.tab){plView=d.tab;if(!EMBED)store.set('sc27-plview',plView);plRender();window.scrollTo({top:0,behavior:'smooth'});embTell();return}
   const L=s=>{const[n,i,v]=s.split('|');return[PL.L[n]||[],+i,+v,n]};
   if(d.tog){const[a,i]=L(d.tog),n=d.tog.split('|')[0];const daily=n.startsWith('r-');a[i].d=daily?(a[i].d===TODAY?'':TODAY):!a[i].d}
   else if(d.delit){const[a,i]=L(d.delit);a.splice(i,1)}
@@ -991,6 +1001,8 @@ applyTheme();
 if(innerWidth>700&&!store.get('sc27-guide-seen',false))$('guide').open=true;
 $('guide').addEventListener('toggle',()=>store.set('sc27-guide-seen',true));
 setMode(mode);
+if(EMBED){new ResizeObserver(embTell).observe(document.body);addEventListener('load',embTell);
+  addEventListener('message',e=>{const d=e.data;if(d&&d.sc27go&&d.sc27go!==plView){plView=String(d.sc27go);plRender();embTell()}})}
 
 </script>
 </body>
